@@ -37,12 +37,147 @@ const DEFAULT_SETTINGS = {
   diaShortcutsEnabled: true, // Use Arcflow keyboard shortcuts
   uiTheme: 'light',
   userChangedTheme: false,
-  searchEngine: 'google'
+  searchEngine: 'google',
+  autoArchiveHours: 12,
+  stripTrackingParams: true,
+  pinnedSectionCollapsed: false
 };
 
 const TAB_GROUP_COLORS = ['blue', 'purple', 'cyan', 'green', 'yellow', 'orange', 'pink', 'red', 'grey'];
 const FOLDER_PARENT_KEY = 'arcchromeFolderParents';
 const RECENT_TABS_KEY = 'arcflowRecentTabsByWindow';
+const SPACES_KEY = 'arcflowSpaces';
+const ACTIVE_SPACE_KEY = 'arcflowActiveSpaceId';
+const TAB_SPACES_KEY = 'arcflowTabSpaces';
+const GROUP_SPACES_KEY = 'arcflowGroupSpaces';
+const FAVORITES_KEY = 'arcflowFavorites';
+const PINNED_ORIGINS_KEY = 'arcflowPinnedOrigins';
+const CUSTOM_TITLES_KEY = 'arcflowCustomTabTitles';
+const FOLDER_ICONS_KEY = 'arcflowFolderIcons';
+const ARCHIVE_KEY = 'arcflowArchivedTabs';
+const TAB_LAST_ACTIVE_KEY = 'arcflowTabLastActive';
+const AUTO_ARCHIVE_ALARM = 'arcflow-auto-archive';
+
+const SPACE_SHAPES = ['circle', 'square', 'triangle', 'diamond', 'hexagon', 'star'];
+const DEFAULT_SPACE = {
+  id: 'default',
+  name: 'Workspace',
+  icon: 'circle',
+  themePreset: 'arc-lavender',
+  frameColor: '#ebecf7',
+  uiTheme: 'light',
+  lastActiveTabId: null
+};
+
+async function getSpacesState() {
+  const stored = await chrome.storage.local.get({
+    [SPACES_KEY]: [DEFAULT_SPACE],
+    [ACTIVE_SPACE_KEY]: 'default'
+  });
+  let spaces = Array.isArray(stored[SPACES_KEY]) && stored[SPACES_KEY].length
+    ? stored[SPACES_KEY]
+    : [{ ...DEFAULT_SPACE }];
+  let activeSpaceId = stored[ACTIVE_SPACE_KEY] || spaces[0].id;
+  if (!spaces.some((s) => s.id === activeSpaceId)) activeSpaceId = spaces[0].id;
+  return { spaces, activeSpaceId };
+}
+
+async function getFavoritesList() {
+  const stored = await chrome.storage.local.get({ [FAVORITES_KEY]: [] });
+  return Array.isArray(stored[FAVORITES_KEY]) ? stored[FAVORITES_KEY].slice(0, 12) : [];
+}
+
+async function getArchiveList() {
+  const stored = await chrome.storage.local.get({ [ARCHIVE_KEY]: [] });
+  return Array.isArray(stored[ARCHIVE_KEY]) ? stored[ARCHIVE_KEY] : [];
+}
+
+async function appendArchivedTabs(entries) {
+  if (!entries.length) return [];
+  const current = await getArchiveList();
+  const next = [...entries, ...current].slice(0, 300);
+  await chrome.storage.local.set({ [ARCHIVE_KEY]: next });
+  return next;
+}
+
+async function touchTabLastActive(tabId) {
+  if (!Number.isInteger(tabId)) return;
+  try {
+    const stored = await chrome.storage.local.get({ [TAB_LAST_ACTIVE_KEY]: {} });
+    const map = stored[TAB_LAST_ACTIVE_KEY] || {};
+    map[String(tabId)] = Date.now();
+    await chrome.storage.local.set({ [TAB_LAST_ACTIVE_KEY]: map });
+  } catch {
+    // Ignore transient storage errors
+  }
+}
+
+async function runAutoArchiveSweep() {
+  try {
+    const { enabled = false, autoArchiveHours = 12 } = await chrome.storage.sync.get({
+      enabled: false,
+      autoArchiveHours: 12
+    });
+    if (!enabled || !Number(autoArchiveHours) || Number(autoArchiveHours) <= 0) return;
+    const cutoff = Date.now() - Number(autoArchiveHours) * 3600 * 1000;
+    const [tabs, stored] = await Promise.all([
+      chrome.tabs.query({}),
+      chrome.storage.local.get({
+        [TAB_LAST_ACTIVE_KEY]: {},
+        [TAB_SPACES_KEY]: {}
+      })
+    ]);
+    const lastActive = stored[TAB_LAST_ACTIVE_KEY] || {};
+    const tabSpaces = stored[TAB_SPACES_KEY] || {};
+    const byWindow = new Map();
+    for (const t of tabs) {
+      if (!byWindow.has(t.windowId)) byWindow.set(t.windowId, []);
+      byWindow.get(t.windowId).push(t);
+    }
+    const toArchive = [];
+    for (const [, winTabs] of byWindow.entries()) {
+      if (winTabs.length <= 1) continue;
+      let remaining = winTabs.length;
+      for (const t of winTabs) {
+        if (remaining <= 1) break;
+        if (t.active || t.pinned || t.audible || (t.groupId && t.groupId > -1)) continue;
+        if (!isInjectableUrl(t.url)) continue;
+        const ts = lastActive[String(t.id)] || t.lastAccessed || Date.now();
+        if (ts < cutoff) {
+          toArchive.push(t);
+          remaining--;
+        }
+      }
+    }
+    if (!toArchive.length) return;
+    const archivedEntries = toArchive.map((t) => ({
+      id: `arch-${Date.now()}-${t.id}-${Math.random().toString(36).slice(2, 6)}`,
+      title: t.title || t.url || 'Untitled',
+      url: t.url,
+      favIconUrl: t.favIconUrl || '',
+      spaceId: tabSpaces[String(t.id)] || 'default',
+      archivedAt: Date.now(),
+      reason: 'auto'
+    }));
+    await appendArchivedTabs(archivedEntries);
+    await chrome.tabs.remove(toArchive.map((t) => t.id));
+    await broadcastTabsUpdated();
+  } catch {
+    // Ignore sweep errors
+  }
+}
+
+function ensureAutoArchiveAlarm() {
+  try {
+    chrome.alarms?.create?.(AUTO_ARCHIVE_ALARM, { periodInMinutes: 30 });
+  } catch {
+    // Alarms unavailable
+  }
+}
+chrome.alarms?.onAlarm?.addListener((alarm) => {
+  if (alarm?.name === AUTO_ARCHIVE_ALARM) void runAutoArchiveSweep();
+});
+ensureAutoArchiveAlarm();
 let recentTabsWriteQueue = Promise.resolve();
 
 function recordRecentTab({ tabId, windowId }) {
@@ -381,12 +516,26 @@ async function tidyTabsBySubject(windowId) {
 
 async function getEnrichedOpenTabs() {
   const tabs = await chrome.tabs.query({});
-  const [storedFolders, recentStored] = await Promise.all([
-    chrome.storage.local.get({ [FOLDER_PARENT_KEY]: {} }),
-    chrome.storage.session.get(RECENT_TABS_KEY)
+  const [storedMeta, recentStored, spacesState] = await Promise.all([
+    chrome.storage.local.get({
+      [FOLDER_PARENT_KEY]: {},
+      [TAB_SPACES_KEY]: {},
+      [GROUP_SPACES_KEY]: {},
+      [PINNED_ORIGINS_KEY]: {},
+      [CUSTOM_TITLES_KEY]: {},
+      [FOLDER_ICONS_KEY]: {}
+    }),
+    chrome.storage.session.get(RECENT_TABS_KEY),
+    getSpacesState()
   ]);
-  const folderParents = storedFolders[FOLDER_PARENT_KEY] || {};
+  const folderParents = storedMeta[FOLDER_PARENT_KEY] || {};
+  const tabSpaces = storedMeta[TAB_SPACES_KEY] || {};
+  const groupSpaces = storedMeta[GROUP_SPACES_KEY] || {};
+  const pinnedOrigins = storedMeta[PINNED_ORIGINS_KEY] || {};
+  const customTitles = storedMeta[CUSTOM_TITLES_KEY] || {};
+  const folderIcons = storedMeta[FOLDER_ICONS_KEY] || {};
   const recentByWindow = recentStored[RECENT_TABS_KEY] || {};
+  const defaultSpaceId = spacesState.spaces[0]?.id || 'default';
   const groupMap = new Map();
   if (chrome.tabGroups && typeof chrome.tabGroups.query === 'function') {
     try {
@@ -399,6 +548,7 @@ async function getEnrichedOpenTabs() {
     }
   }
 
+  let originsDirty = false;
   const enriched = [];
 
   for (const t of tabs) {
@@ -406,22 +556,41 @@ async function getEnrichedOpenTabs() {
       t.groupId && t.groupId > -1
         ? groupMap.get(t.groupId)
         : customTabFolderAssignment.get(t.id) || null;
+    if (t.pinned && t.url && !pinnedOrigins[String(t.id)]) {
+      pinnedOrigins[String(t.id)] = t.url;
+      originsDirty = true;
+    }
+    const assignedSpaceId =
+      (t.groupId >= 0 && groupSpaces[String(t.groupId)]) ||
+      tabSpaces[String(t.id)] ||
+      defaultSpaceId;
     enriched.push({
       id: t.id,
       windowId: t.windowId,
       index: t.index,
-      title: t.title || 'Untitled',
+      title: customTitles[String(t.id)] || t.title || 'Untitled',
+      originalTitle: t.title || 'Untitled',
+      customTitle: customTitles[String(t.id)] || '',
       url: t.url || '',
       favIconUrl: t.favIconUrl || '',
       active: Boolean(t.active),
+      status: t.status || 'complete',
       recentIndex: (recentByWindow[String(t.windowId)] || []).indexOf(t.id),
       pinned: Boolean(t.pinned),
+      pinnedOriginUrl: t.pinned ? (pinnedOrigins[String(t.id)] || t.url || '') : '',
       audible: Boolean(t.audible),
+      muted: Boolean(t.mutedInfo?.muted),
       groupId: t.groupId ?? -1,
       groupTitle: groupInfo ? groupInfo.title : null,
       groupColor: groupInfo ? groupInfo.color : null,
-      parentGroupId: t.groupId >= 0 ? Number(folderParents[String(t.groupId)] ?? -1) : -1
+      folderIcon: t.groupId >= 0 ? (folderIcons[String(t.groupId)] || '') : '',
+      parentGroupId: t.groupId >= 0 ? Number(folderParents[String(t.groupId)] ?? -1) : -1,
+      spaceId: assignedSpaceId
     });
+  }
+
+  if (originsDirty) {
+    chrome.storage.local.set({ [PINNED_ORIGINS_KEY]: pinnedOrigins }).catch(() => {});
   }
 
   return enriched;
@@ -548,6 +717,13 @@ chrome.commands.onCommand.addListener(async (command) => {
     const activeWindow = await chrome.windows.get(activeTab.windowId);
     if (!enabled || activeWindow.state !== 'fullscreen' || !await isArcflowActive()) return;
 
+    if (command === 'toggle-sidebar') {
+      await sendToTabWithInjectionFallback(activeTab, {
+        type: 'DIA_TOGGLE_SIDEBAR'
+      });
+      return;
+    }
+
     if (command === 'copy-current-url') {
       await sendToTabWithInjectionFallback(activeTab, {
         type: 'DIA_COPY_CURRENT_URL',
@@ -601,19 +777,55 @@ chrome.windows.onBoundsChanged.addListener(async (win) => {
   }
 });
 
+async function getActiveDownloadsSummary() {
+  try {
+    const items = await chrome.downloads.search({ state: 'in_progress', limit: 10 });
+    return items.map(({ id, filename, bytesReceived, totalBytes, paused, startTime, estimatedEndTime }) => ({
+      id,
+      filename: filename || 'Downloading…',
+      bytesReceived: Number(bytesReceived || 0),
+      totalBytes: Number(totalBytes || 0),
+      paused: Boolean(paused),
+      startTime,
+      estimatedEndTime
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function buildSidebarPayload(activeTabId = null) {
+  const [tabs, spacesState, favorites, archive, activeDownloads] = await Promise.all([
+    getEnrichedOpenTabs(),
+    getSpacesState(),
+    getFavoritesList(),
+    getArchiveList(),
+    getActiveDownloadsSummary()
+  ]);
+  return {
+    tabs,
+    activeTabId,
+    spaces: spacesState.spaces,
+    activeSpaceId: spacesState.activeSpaceId,
+    favorites,
+    archiveCount: archive.length,
+    activeDownloads
+  };
+}
+
 // Broadcast tab list updates so the in-page Arcflow sidebar updates live
 async function broadcastTabsUpdated() {
   try {
     const { enabled = false } = await chrome.storage.sync.get({ enabled: false });
     if (!enabled || !await isArcflowActive()) return;
-    const enriched = await getEnrichedOpenTabs();
+    const payload = await buildSidebarPayload();
     const activeTabs = await chrome.tabs.query({ active: true });
     for (const tab of activeTabs) {
       if (tab.id && isInjectableUrl(tab.url)) {
         try {
           await chrome.tabs.sendMessage(tab.id, {
             type: 'DIA_TABS_UPDATED',
-            tabs: enriched,
+            ...payload,
             activeTabId: tab.id
           });
         } catch {
@@ -626,37 +838,119 @@ async function broadcastTabsUpdated() {
   }
 }
 
-chrome.tabs.onCreated.addListener(() => { broadcastTabsUpdated(); });
-chrome.tabs.onRemoved.addListener((tabId) => {
+chrome.tabs.onCreated.addListener(async (tab) => {
+  try {
+    if (tab?.id) {
+      const { activeSpaceId } = await getSpacesState();
+      const stored = await chrome.storage.local.get({ [TAB_SPACES_KEY]: {} });
+      const tabSpaces = stored[TAB_SPACES_KEY] || {};
+      if (!tabSpaces[String(tab.id)]) {
+        tabSpaces[String(tab.id)] = activeSpaceId;
+        await chrome.storage.local.set({ [TAB_SPACES_KEY]: tabSpaces });
+      }
+      await touchTabLastActive(tab.id);
+    }
+  } catch {
+    // Ignore transient errors
+  }
+  broadcastTabsUpdated();
+});
+chrome.tabs.onRemoved.addListener(async (tabId) => {
   chrome.storage.session.remove(`arcRecovery:${tabId}`).catch(() => {});
   chrome.storage.session.remove(`arcSettingsToken:${tabId}`).catch(() => {});
+  try {
+    const stored = await chrome.storage.local.get({
+      [TAB_SPACES_KEY]: {},
+      [PINNED_ORIGINS_KEY]: {},
+      [CUSTOM_TITLES_KEY]: {},
+      [TAB_LAST_ACTIVE_KEY]: {}
+    });
+    const key = String(tabId);
+    delete stored[TAB_SPACES_KEY][key];
+    delete stored[PINNED_ORIGINS_KEY][key];
+    delete stored[CUSTOM_TITLES_KEY][key];
+    delete stored[TAB_LAST_ACTIVE_KEY][key];
+    await chrome.storage.local.set(stored);
+  } catch {
+    // Ignore cleanup errors
+  }
   broadcastTabsUpdated();
 });
 chrome.tabGroups?.onRemoved?.addListener(async (group) => {
   try {
-    const stored = await chrome.storage.local.get({ [FOLDER_PARENT_KEY]: {} });
+    const stored = await chrome.storage.local.get({
+      [FOLDER_PARENT_KEY]: {},
+      [GROUP_SPACES_KEY]: {},
+      [FOLDER_ICONS_KEY]: {}
+    });
     const parents = stored[FOLDER_PARENT_KEY] || {};
     delete parents[String(group.id)];
     for (const [childId, parentId] of Object.entries(parents)) {
       if (Number(parentId) === group.id) delete parents[childId];
     }
-    await chrome.storage.local.set({ [FOLDER_PARENT_KEY]: parents });
+    delete stored[GROUP_SPACES_KEY][String(group.id)];
+    delete stored[FOLDER_ICONS_KEY][String(group.id)];
+    await chrome.storage.local.set({
+      [FOLDER_PARENT_KEY]: parents,
+      [GROUP_SPACES_KEY]: stored[GROUP_SPACES_KEY],
+      [FOLDER_ICONS_KEY]: stored[FOLDER_ICONS_KEY]
+    });
     await broadcastTabsUpdated();
   } catch {
     // A group can disappear while its cleanup is being persisted.
   }
 });
 chrome.tabGroups?.onUpdated?.addListener(() => { broadcastTabsUpdated(); });
-chrome.tabs.onActivated.addListener((activeInfo) => {
+chrome.tabs.onActivated.addListener(async (activeInfo) => {
   void notifyWindowMode(activeInfo.tabId, activeInfo.windowId);
+  void touchTabLastActive(activeInfo.tabId);
+  try {
+    const { spaces, activeSpaceId } = await getSpacesState();
+    const space = spaces.find((s) => s.id === activeSpaceId);
+    if (space && space.lastActiveTabId !== activeInfo.tabId) {
+      space.lastActiveTabId = activeInfo.tabId;
+      await chrome.storage.local.set({ [SPACES_KEY]: spaces });
+    }
+  } catch {
+    // Ignore
+  }
   recordRecentTab(activeInfo).finally(() => broadcastTabsUpdated());
 });
 chrome.tabs.onMoved.addListener(() => { broadcastTabsUpdated(); });
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.title || changeInfo.status === 'complete' || changeInfo.pinned !== undefined || changeInfo.favIconUrl) {
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  if (changeInfo.pinned === true && tab?.url) {
+    try {
+      const stored = await chrome.storage.local.get({ [PINNED_ORIGINS_KEY]: {} });
+      const origins = stored[PINNED_ORIGINS_KEY] || {};
+      origins[String(tabId)] = tab.url;
+      await chrome.storage.local.set({ [PINNED_ORIGINS_KEY]: origins });
+    } catch {
+      // Ignore
+    }
+  } else if (changeInfo.pinned === false) {
+    try {
+      const stored = await chrome.storage.local.get({ [PINNED_ORIGINS_KEY]: {} });
+      const origins = stored[PINNED_ORIGINS_KEY] || {};
+      delete origins[String(tabId)];
+      await chrome.storage.local.set({ [PINNED_ORIGINS_KEY]: origins });
+    } catch {
+      // Ignore
+    }
+  }
+  if (
+    changeInfo.title ||
+    changeInfo.status === 'loading' ||
+    changeInfo.status === 'complete' ||
+    changeInfo.pinned !== undefined ||
+    changeInfo.favIconUrl ||
+    changeInfo.audible !== undefined ||
+    changeInfo.mutedInfo !== undefined
+  ) {
     broadcastTabsUpdated();
   }
 });
+chrome.downloads?.onCreated?.addListener(() => { broadcastTabsUpdated(); });
+chrome.downloads?.onChanged?.addListener(() => { broadcastTabsUpdated(); });
 
 // Chrome's own network error pages cannot host the injected Arc interface.
 // Recover only common main-frame network failures in an active Arc window.
@@ -759,7 +1053,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         await chrome.storage.sync.set({ enabled: false });
         sendResponse({ ok: false, error: String(err) });
       }
-    })();
+    })(); 
     return true;
   }
 
@@ -802,13 +1096,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  if (message.type === 'DIA_GET_OPEN_TABS') {
+  if (message.type === 'DIA_GET_OPEN_TABS' || message.type === 'DIA_GET_SIDEBAR_STATE') {
     (async () => {
       try {
         const { enabled = false } = await chrome.storage.sync.get({ enabled: false });
         if (!enabled || !await isArcflowActive()) { sendResponse({ tabs: [] }); return; }
-        const tabs = await getEnrichedOpenTabs();
-        sendResponse({ tabs, activeTabId: sender.tab?.id ?? null });
+        const payload = await buildSidebarPayload(sender.tab?.id ?? null);
+        sendResponse(payload);
       } catch (err) {
         sendResponse({ tabs: [], error: String(err) });
       }
@@ -1175,6 +1469,596 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           error: String(err),
           message: 'Open Arcflow from its native Chrome toolbar icon.'
         });
+      }
+    })();
+    return true;
+  }
+
+  // ---- v1.1.0 Arc Sidebar Actions ----
+
+  if (message.type === 'DIA_DUPLICATE_TAB') {
+    (async () => {
+      try {
+        const targetId = message.tabId || sender.tab?.id;
+        if (!targetId) throw new Error('Missing tabId');
+        const duplicated = await chrome.tabs.duplicate(targetId);
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true, tabId: duplicated?.id ?? null });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_TOGGLE_MUTE_TAB') {
+    (async () => {
+      try {
+        const targetId = message.tabId || sender.tab?.id;
+        if (!targetId) throw new Error('Missing tabId');
+        const tab = await chrome.tabs.get(targetId);
+        const nextMuted = typeof message.muted === 'boolean' ? message.muted : !tab.mutedInfo?.muted;
+        await chrome.tabs.update(targetId, { muted: nextMuted });
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true, muted: nextMuted });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_RENAME_TAB') {
+    (async () => {
+      try {
+        const targetId = Number(message.tabId);
+        if (!Number.isInteger(targetId)) throw new Error('Invalid tabId');
+        const title = String(message.title || '').trim().slice(0, 120);
+        const stored = await chrome.storage.local.get({ [CUSTOM_TITLES_KEY]: {} });
+        const map = stored[CUSTOM_TITLES_KEY] || {};
+        if (title) map[String(targetId)] = title;
+        else delete map[String(targetId)];
+        await chrome.storage.local.set({ [CUSTOM_TITLES_KEY]: map });
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_RESET_PINNED_TAB') {
+    (async () => {
+      try {
+        const targetId = Number(message.tabId);
+        if (!Number.isInteger(targetId)) throw new Error('Invalid tabId');
+        const tab = await chrome.tabs.get(targetId);
+        const stored = await chrome.storage.local.get({ [PINNED_ORIGINS_KEY]: {} });
+        const originUrl = stored[PINNED_ORIGINS_KEY]?.[String(targetId)];
+        if (!originUrl || originUrl === tab.url) {
+          sendResponse({ ok: true, reset: false });
+          return;
+        }
+        if (message.keepCurrentInNewTab && tab.url && isInjectableUrl(tab.url)) {
+          await chrome.tabs.create({ windowId: tab.windowId, url: tab.url, active: false });
+        }
+        await chrome.tabs.update(targetId, { url: originUrl, active: true });
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true, reset: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_EDIT_PINNED_URL') {
+    (async () => {
+      try {
+        const targetId = Number(message.tabId);
+        const rawUrl = String(message.url || '').trim();
+        if (!Number.isInteger(targetId) || !isInjectableUrl(rawUrl)) throw new Error('Invalid pinned URL');
+        const stored = await chrome.storage.local.get({ [PINNED_ORIGINS_KEY]: {} });
+        const origins = stored[PINNED_ORIGINS_KEY] || {};
+        origins[String(targetId)] = rawUrl;
+        await chrome.storage.local.set({ [PINNED_ORIGINS_KEY]: origins });
+        if (message.navigate !== false) {
+          await chrome.tabs.update(targetId, { url: rawUrl });
+        }
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_CREATE_FOLDER') {
+    (async () => {
+      try {
+        const tabIds = (Array.isArray(message.tabIds) ? message.tabIds : [])
+          .map(Number)
+          .filter((id) => Number.isInteger(id));
+        if (!tabIds.length) throw new Error('No tabs selected');
+        const title = String(message.title || 'New Folder').trim().slice(0, 80) || 'New Folder';
+        const color = TAB_GROUP_COLORS.includes(message.color)
+          ? message.color
+          : TAB_GROUP_COLORS[Math.floor(Math.random() * TAB_GROUP_COLORS.length)];
+        const groupId = await chrome.tabs.group({ tabIds });
+        if (chrome.tabGroups?.update) {
+          await chrome.tabGroups.update(groupId, { title, color });
+        }
+        const { activeSpaceId } = await getSpacesState();
+        const stored = await chrome.storage.local.get({ [GROUP_SPACES_KEY]: {} });
+        const groupSpaces = stored[GROUP_SPACES_KEY] || {};
+        groupSpaces[String(groupId)] = message.spaceId || activeSpaceId;
+        await chrome.storage.local.set({ [GROUP_SPACES_KEY]: groupSpaces });
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true, groupId });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_DUPLICATE_FOLDER') {
+    (async () => {
+      try {
+        const groupId = Number(message.groupId);
+        if (!Number.isInteger(groupId) || groupId < 0) throw new Error('Invalid folder');
+        const group = await chrome.tabGroups.get(groupId);
+        const tabs = await chrome.tabs.query({ groupId });
+        if (!tabs.length) throw new Error('Empty folder');
+        const createdIds = [];
+        for (const t of tabs) {
+          if (!t.url) continue;
+          const created = await chrome.tabs.create({ windowId: t.windowId, url: t.url, active: false });
+          if (created?.id) createdIds.push(created.id);
+        }
+        if (!createdIds.length) throw new Error('Could not duplicate tabs');
+        const newGroupId = await chrome.tabs.group({ tabIds: createdIds });
+        await chrome.tabGroups.update(newGroupId, {
+          title: `${group.title || 'Folder'} Copy`,
+          color: group.color || 'blue'
+        });
+        const stored = await chrome.storage.local.get({ [GROUP_SPACES_KEY]: {} });
+        const groupSpaces = stored[GROUP_SPACES_KEY] || {};
+        if (groupSpaces[String(groupId)]) {
+          groupSpaces[String(newGroupId)] = groupSpaces[String(groupId)];
+          await chrome.storage.local.set({ [GROUP_SPACES_KEY]: groupSpaces });
+        }
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true, groupId: newGroupId });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_SET_FOLDER_ICON') {
+    (async () => {
+      try {
+        const groupId = Number(message.groupId);
+        if (!Number.isInteger(groupId) || groupId < 0) throw new Error('Invalid folder');
+        const icon = String(message.icon || '').trim().slice(0, 8);
+        const stored = await chrome.storage.local.get({ [FOLDER_ICONS_KEY]: {} });
+        const icons = stored[FOLDER_ICONS_KEY] || {};
+        if (icon) icons[String(groupId)] = icon;
+        else delete icons[String(groupId)];
+        await chrome.storage.local.set({ [FOLDER_ICONS_KEY]: icons });
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_PASTE_URL_INTO_FOLDER') {
+    (async () => {
+      try {
+        const groupId = Number(message.groupId);
+        const url = String(message.url || '').trim();
+        if (!Number.isInteger(groupId) || groupId < 0 || !isInjectableUrl(url)) {
+          throw new Error('Invalid URL or folder');
+        }
+        const group = await chrome.tabGroups.get(groupId);
+        const created = await chrome.tabs.create({ windowId: group.windowId, url, active: true });
+        if (created?.id) {
+          await chrome.tabs.group({ groupId, tabIds: [created.id] });
+        }
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true, tabId: created?.id ?? null });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_DELETE_FOLDER') {
+    (async () => {
+      try {
+        const groupId = Number(message.groupId);
+        if (!Number.isInteger(groupId) || groupId < 0) throw new Error('Invalid folder');
+        const tabs = await chrome.tabs.query({ groupId });
+        if (message.closeTabs) {
+          const ids = tabs.map((t) => t.id).filter(Boolean);
+          if (ids.length) await chrome.tabs.remove(ids);
+        } else {
+          const ids = tabs.map((t) => t.id).filter(Boolean);
+          if (ids.length) await chrome.tabs.ungroup(ids);
+        }
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_CLEAR_TODAY_TABS') {
+    (async () => {
+      try {
+        const windowId = sender.tab?.windowId || message.windowId;
+        const { activeSpaceId } = await getSpacesState();
+        const targetSpaceId = message.spaceId || activeSpaceId;
+        const allTabs = await getEnrichedOpenTabs();
+        const winTabs = windowId ? allTabs.filter((t) => t.windowId === windowId) : allTabs;
+        let candidates;
+        if (Array.isArray(message.tabIds) && message.tabIds.length) {
+          const idSet = new Set(message.tabIds.map(Number));
+          candidates = winTabs.filter((t) => idSet.has(t.id) && !t.pinned);
+        } else {
+          candidates = winTabs.filter(
+            (t) => !t.pinned && (t.groupId ?? -1) < 0 && !t.audible && t.spaceId === targetSpaceId
+          );
+        }
+        // Keep at least one tab open in the window
+        if (candidates.length >= winTabs.length && winTabs.length > 0) {
+          const activeId = sender.tab?.id;
+          candidates = candidates.filter((t) => t.id !== activeId);
+          if (candidates.length >= winTabs.length) candidates = candidates.slice(0, winTabs.length - 1);
+        }
+        if (!candidates.length) {
+          sendResponse({ ok: true, count: 0, archived: [] });
+          return;
+        }
+        const archivedEntries = candidates
+          .filter((t) => isInjectableUrl(t.url))
+          .map((t) => ({
+            id: `arch-${Date.now()}-${t.id}-${Math.random().toString(36).slice(2, 6)}`,
+            title: t.title || t.url || 'Untitled',
+            url: t.url,
+            favIconUrl: t.favIconUrl || '',
+            spaceId: t.spaceId || targetSpaceId,
+            archivedAt: Date.now(),
+            reason: message.reason || 'clear'
+          }));
+        await appendArchivedTabs(archivedEntries);
+        await chrome.tabs.remove(candidates.map((t) => t.id));
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true, count: candidates.length, archived: archivedEntries });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_UNDO_ARCHIVE') {
+    (async () => {
+      try {
+        const items = Array.isArray(message.items) ? message.items : [];
+        if (!items.length) { sendResponse({ ok: false }); return; }
+        const windowId = sender.tab?.windowId;
+        const stored = await chrome.storage.local.get({ [TAB_SPACES_KEY]: {} });
+        const tabSpaces = stored[TAB_SPACES_KEY] || {};
+        const restoredIds = new Set(items.map((i) => i.id));
+        for (const item of items) {
+          if (!isInjectableUrl(item.url)) continue;
+          const created = await chrome.tabs.create({ windowId, url: item.url, active: false });
+          if (created?.id && item.spaceId) tabSpaces[String(created.id)] = item.spaceId;
+        }
+        const archive = await getArchiveList();
+        await chrome.storage.local.set({
+          [TAB_SPACES_KEY]: tabSpaces,
+          [ARCHIVE_KEY]: archive.filter((a) => !restoredIds.has(a.id))
+        });
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true, count: items.length });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_GET_ARCHIVE') {
+    (async () => {
+      try {
+        const query = String(message.query || '').trim().toLowerCase();
+        const archive = await getArchiveList();
+        const items = query
+          ? archive.filter((a) => (a.title || '').toLowerCase().includes(query) || (a.url || '').toLowerCase().includes(query))
+          : archive;
+        sendResponse({ ok: true, items: items.slice(0, 200) });
+      } catch (err) {
+        sendResponse({ ok: false, items: [], error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_RESTORE_ARCHIVE_ITEM') {
+    (async () => {
+      try {
+        const archive = await getArchiveList();
+        const item = archive.find((a) => a.id === message.id);
+        if (!item || !isInjectableUrl(item.url)) throw new Error('Archived item unavailable');
+        const created = await chrome.tabs.create({
+          windowId: sender.tab?.windowId,
+          url: item.url,
+          active: true
+        });
+        const stored = await chrome.storage.local.get({ [TAB_SPACES_KEY]: {} });
+        const tabSpaces = stored[TAB_SPACES_KEY] || {};
+        if (created?.id && item.spaceId) tabSpaces[String(created.id)] = item.spaceId;
+        await chrome.storage.local.set({
+          [TAB_SPACES_KEY]: tabSpaces,
+          [ARCHIVE_KEY]: archive.filter((a) => a.id !== item.id)
+        });
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_CLEAR_ARCHIVE') {
+    (async () => {
+      try {
+        await chrome.storage.local.set({ [ARCHIVE_KEY]: [] });
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_MANAGE_FAVORITES') {
+    (async () => {
+      try {
+        const favorites = await getFavoritesList();
+        const action = message.action;
+        if (action === 'add') {
+          const url = String(message.url || '').trim();
+          if (!isInjectableUrl(url)) throw new Error('Only http(s) pages can be favorited');
+          if (favorites.some((f) => f.url === url)) {
+            sendResponse({ ok: true, favorites, existed: true });
+            return;
+          }
+          if (favorites.length >= 12) throw new Error('Maximum of 12 Favorites reached');
+          favorites.push({
+            id: `fav-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            url,
+            title: String(message.title || url).slice(0, 120),
+            favIconUrl: String(message.favIconUrl || ''),
+            customIcon: ''
+          });
+          await chrome.storage.local.set({ [FAVORITES_KEY]: favorites });
+          await broadcastTabsUpdated();
+          sendResponse({ ok: true, favorites });
+          return;
+        }
+        if (action === 'remove') {
+          const next = favorites.filter((f) => f.id !== message.id && f.url !== message.url);
+          await chrome.storage.local.set({ [FAVORITES_KEY]: next });
+          await broadcastTabsUpdated();
+          sendResponse({ ok: true, favorites: next });
+          return;
+        }
+        if (action === 'setIcon') {
+          const target = favorites.find((f) => f.id === message.id);
+          if (target) {
+            target.customIcon = String(message.icon || '').trim().slice(0, 8);
+            await chrome.storage.local.set({ [FAVORITES_KEY]: favorites });
+            await broadcastTabsUpdated();
+          }
+          sendResponse({ ok: true, favorites });
+          return;
+        }
+        if (action === 'open') {
+          const target = favorites.find((f) => f.id === message.id);
+          if (!target) throw new Error('Favorite not found');
+          const allTabs = await chrome.tabs.query({ windowId: sender.tab?.windowId });
+          const existing = allTabs.find((t) => t.url === target.url || (t.url && t.url.startsWith(target.url.replace(/\/$/, ''))));
+          if (existing?.id) {
+            await chrome.tabs.update(existing.id, { active: true });
+          } else {
+            await chrome.tabs.create({ windowId: sender.tab?.windowId, url: target.url, active: true });
+          }
+          sendResponse({ ok: true });
+          return;
+        }
+        throw new Error('Unknown favorites action');
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_MANAGE_SPACES') {
+    (async () => {
+      try {
+        const { spaces, activeSpaceId } = await getSpacesState();
+        const action = message.action;
+        if (action === 'create') {
+          const name = String(message.name || `Space ${spaces.length + 1}`).trim().slice(0, 40) || `Space ${spaces.length + 1}`;
+          const newSpace = {
+            id: `space-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name,
+            icon: String(message.icon || SPACE_SHAPES[spaces.length % SPACE_SHAPES.length]).slice(0, 12),
+            themePreset: message.themePreset || 'arc-lavender',
+            frameColor: message.frameColor || '#ebecf7',
+            uiTheme: message.uiTheme || 'light',
+            lastActiveTabId: null
+          };
+          const activeIdx = spaces.findIndex((s) => s.id === activeSpaceId);
+          spaces.splice(activeIdx >= 0 ? activeIdx + 1 : spaces.length, 0, newSpace);
+          await chrome.storage.local.set({ [SPACES_KEY]: spaces, [ACTIVE_SPACE_KEY]: newSpace.id });
+          await chrome.storage.sync.set({
+            framePreset: newSpace.themePreset,
+            frameColor: newSpace.frameColor,
+            uiTheme: newSpace.uiTheme,
+            userChangedTheme: true
+          });
+          await broadcastTabsUpdated();
+          sendResponse({ ok: true, spaces, activeSpaceId: newSpace.id, space: newSpace });
+          return;
+        }
+        if (action === 'switch') {
+          const target = spaces.find((s) => s.id === message.spaceId);
+          if (!target) throw new Error('Space not found');
+          await chrome.storage.local.set({ [ACTIVE_SPACE_KEY]: target.id });
+          await chrome.storage.sync.set({
+            framePreset: target.themePreset || 'arc-lavender',
+            frameColor: target.frameColor || '#ebecf7',
+            uiTheme: target.uiTheme || 'light',
+            userChangedTheme: true
+          });
+          if (target.lastActiveTabId) {
+            const tab = await chrome.tabs.get(target.lastActiveTabId).catch(() => null);
+            if (tab?.id) await chrome.tabs.update(tab.id, { active: true }).catch(() => {});
+          }
+          await broadcastTabsUpdated();
+          sendResponse({ ok: true, spaces, activeSpaceId: target.id });
+          return;
+        }
+        if (action === 'rename') {
+          const target = spaces.find((s) => s.id === (message.spaceId || activeSpaceId));
+          const name = String(message.name || '').trim().slice(0, 40);
+          if (target && name) {
+            target.name = name;
+            await chrome.storage.local.set({ [SPACES_KEY]: spaces });
+            await broadcastTabsUpdated();
+          }
+          sendResponse({ ok: true, spaces, activeSpaceId });
+          return;
+        }
+        if (action === 'setIcon') {
+          const target = spaces.find((s) => s.id === (message.spaceId || activeSpaceId));
+          const icon = String(message.icon || '').trim().slice(0, 12);
+          if (target && icon) {
+            target.icon = icon;
+            await chrome.storage.local.set({ [SPACES_KEY]: spaces });
+            await broadcastTabsUpdated();
+          }
+          sendResponse({ ok: true, spaces, activeSpaceId });
+          return;
+        }
+        if (action === 'setTheme') {
+          const target = spaces.find((s) => s.id === (message.spaceId || activeSpaceId));
+          if (target) {
+            if (message.themePreset) target.themePreset = message.themePreset;
+            if (message.frameColor) target.frameColor = message.frameColor;
+            if (message.uiTheme) target.uiTheme = message.uiTheme;
+            await chrome.storage.local.set({ [SPACES_KEY]: spaces });
+            if (target.id === activeSpaceId) {
+              await chrome.storage.sync.set({
+                framePreset: target.themePreset,
+                frameColor: target.frameColor,
+                uiTheme: target.uiTheme,
+                userChangedTheme: true
+              });
+            }
+            await broadcastTabsUpdated();
+          }
+          sendResponse({ ok: true, spaces, activeSpaceId });
+          return;
+        }
+        if (action === 'delete') {
+          if (spaces.length <= 1) throw new Error('Cannot delete the only Space');
+          const targetId = message.spaceId || activeSpaceId;
+          const nextSpaces = spaces.filter((s) => s.id !== targetId);
+          const fallbackId = nextSpaces[0].id;
+          const stored = await chrome.storage.local.get({ [TAB_SPACES_KEY]: {}, [GROUP_SPACES_KEY]: {} });
+          const tabSpaces = stored[TAB_SPACES_KEY] || {};
+          const groupSpaces = stored[GROUP_SPACES_KEY] || {};
+          for (const [k, v] of Object.entries(tabSpaces)) {
+            if (v === targetId) tabSpaces[k] = fallbackId;
+          }
+          for (const [k, v] of Object.entries(groupSpaces)) {
+            if (v === targetId) groupSpaces[k] = fallbackId;
+          }
+          const nextActive = activeSpaceId === targetId ? fallbackId : activeSpaceId;
+          await chrome.storage.local.set({
+            [SPACES_KEY]: nextSpaces,
+            [ACTIVE_SPACE_KEY]: nextActive,
+            [TAB_SPACES_KEY]: tabSpaces,
+            [GROUP_SPACES_KEY]: groupSpaces
+          });
+          await broadcastTabsUpdated();
+          sendResponse({ ok: true, spaces: nextSpaces, activeSpaceId: nextActive });
+          return;
+        }
+        if (action === 'moveTabs') {
+          const targetSpaceId = message.spaceId;
+          if (!spaces.some((s) => s.id === targetSpaceId)) throw new Error('Target Space not found');
+          const tabIds = (Array.isArray(message.tabIds) ? message.tabIds : []).map(Number).filter(Number.isInteger);
+          const stored = await chrome.storage.local.get({ [TAB_SPACES_KEY]: {} });
+          const tabSpaces = stored[TAB_SPACES_KEY] || {};
+          for (const id of tabIds) tabSpaces[String(id)] = targetSpaceId;
+          await chrome.storage.local.set({ [TAB_SPACES_KEY]: tabSpaces });
+          await broadcastTabsUpdated();
+          sendResponse({ ok: true });
+          return;
+        }
+        throw new Error('Unknown spaces action');
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_CANCEL_DOWNLOAD') {
+    (async () => {
+      try {
+        const id = Number(message.id);
+        if (!Number.isInteger(id) || id < 0) throw new Error('Invalid download id');
+        await chrome.downloads.cancel(id);
+        await broadcastTabsUpdated();
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.type === 'DIA_OPEN_SITE_SETTINGS') {
+    (async () => {
+      try {
+        const origin = String(message.origin || '').trim();
+        const url = origin
+          ? `chrome://settings/content/siteDetails?site=${encodeURIComponent(origin)}`
+          : 'chrome://settings/content';
+        await chrome.tabs.create({ windowId: sender.tab?.windowId, url, active: true });
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
       }
     })();
     return true;

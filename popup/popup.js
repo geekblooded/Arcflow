@@ -29,7 +29,9 @@ const DEFAULT_SETTINGS = {
   sidebarMode: 'always',
   hidePinnedTabBorder: false,
   diaShortcutsEnabled: true,
-  searchEngine: 'google'
+  searchEngine: 'google',
+  autoArchiveHours: 12,
+  stripTrackingParams: true
 };
 
 const PRESET_INFO = {
@@ -75,6 +77,8 @@ const els = {
   revealToolbarOnHoverToggle: document.getElementById('revealToolbarOnHoverToggle'),
   copyURLToastToggle: document.getElementById('copyURLToastToggle'),
   sidebarModeSelect: document.getElementById('sidebarModeSelect'),
+  autoArchiveHoursSelect: document.getElementById('autoArchiveHoursSelect'),
+  stripTrackingParamsToggle: document.getElementById('stripTrackingParamsToggle'),
   hidePinnedTabBorderToggle: document.getElementById('hidePinnedTabBorderToggle'),
   commandBarToggle: document.getElementById('commandBarToggle'),
   groupDomainRow: document.getElementById('groupDomainRow'),
@@ -218,10 +222,11 @@ function renderSettings(s) {
   applyUiTheme(s.uiTheme);
 
   const isEnabled = s.enabled !== false;
+  const isEmbeddedPanel = location.pathname.endsWith('/embedded.html') || window.self !== window.top;
   if (els.welcomeView && els.settingsShell) {
     const fullscreen = currentWindowState?.state === 'fullscreen';
-    const setupComplete = isEnabled && fullscreen && arcflowActivated;
-    const success = setupComplete && showActivationSuccess;
+    const setupComplete = isEmbeddedPanel ? true : (isEnabled && fullscreen && arcflowActivated);
+    const success = isEmbeddedPanel ? false : (setupComplete && showActivationSuccess);
     const successView = document.getElementById('activationSuccess');
     const newlyVisible = success && successView?.hidden;
     if (successView) successView.hidden = !success;
@@ -256,6 +261,8 @@ function renderSettings(s) {
   els.revealToolbarOnHoverToggle.checked = s.revealToolbarOnHover !== false;
   els.copyURLToastToggle.checked = s.copyURLToast !== false;
   els.sidebarModeSelect.value = s.sidebarMode || 'always';
+  if (els.autoArchiveHoursSelect) els.autoArchiveHoursSelect.value = String(s.autoArchiveHours ?? 12);
+  if (els.stripTrackingParamsToggle) els.stripTrackingParamsToggle.checked = s.stripTrackingParams !== false;
   els.hidePinnedTabBorderToggle.checked = Boolean(s.hidePinnedTabBorder);
   els.commandBarToggle.checked = s.commandBarEnabled !== false;
   els.diaShortcutsToggle.checked = s.diaShortcutsEnabled !== false;
@@ -516,6 +523,18 @@ function bindEvents() {
   els.sidebarModeSelect.addEventListener('change', async (e) => {
     await saveSettings({ sidebarMode: e.target.value });
   });
+
+  if (els.autoArchiveHoursSelect) {
+    els.autoArchiveHoursSelect.addEventListener('change', async (e) => {
+      await saveSettings({ autoArchiveHours: Number(e.target.value) });
+    });
+  }
+
+  if (els.stripTrackingParamsToggle) {
+    els.stripTrackingParamsToggle.addEventListener('change', async (e) => {
+      await saveSettings({ stripTrackingParams: e.target.checked });
+    });
+  }
 
   els.hidePinnedTabBorderToggle.addEventListener('change', async (e) => {
     await saveSettings({ hidePinnedTabBorder: e.target.checked });

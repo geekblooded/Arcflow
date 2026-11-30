@@ -360,6 +360,49 @@
                 </div>
               </div>
 
+              <!-- Auto-Archive inactive Today tabs -->
+              <div class="dia-card-row" data-keywords="auto archive clear inactive today tabs timer">
+                <div class="dia-squircle sq-purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="4.5" rx="1.5" fill="currentColor" fill-opacity="0.2"></rect>
+                    <path d="M5 8.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5"></path>
+                    <path d="M10 13h4"></path>
+                  </svg>
+                </div>
+                <div class="dia-row-info">
+                  <div class="dia-row-title">Auto-Archive Today tabs</div>
+                  <div class="dia-row-sub">Sweeps inactive unpinned tabs to Archive (skips audio)</div>
+                </div>
+                <div class="dia-row-controls">
+                  <select id="autoArchiveHoursSelect" class="dia-select">
+                    <option value="0">Off</option>
+                    <option value="12">After 12 hours</option>
+                    <option value="24">After 24 hours</option>
+                    <option value="168">After 7 days</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Supercopy tracking param stripping -->
+              <div class="dia-card-row" data-keywords="supercopy strip tracking utm clean url copy">
+                <div class="dia-squircle sq-blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                  </svg>
+                </div>
+                <div class="dia-row-info">
+                  <div class="dia-row-title">Supercopy clean URLs</div>
+                  <div class="dia-row-sub">Strip UTM &amp; tracking parameters when copying URLs</div>
+                </div>
+                <div class="dia-row-controls">
+                  <label class="dia-switch">
+                    <input type="checkbox" id="stripTrackingParamsToggle" checked />
+                    <span class="dia-slider"></span>
+                  </label>
+                </div>
+              </div>
+
               <!-- Hide pinned tab border -->
               <div class="dia-card-row" data-keywords="hide pinned tab border favorites">
                 <div class="dia-squircle sq-pink">

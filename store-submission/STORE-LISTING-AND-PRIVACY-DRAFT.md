@@ -70,6 +70,7 @@ The extension uses Chrome API information only to provide its disclosed navigati
 - **`downloads.open`:** Open a selected completed download after the user chooses that action.
 - **`scripting`:** Add or refresh Arcflow's sidebar, command bar, and optional styling on eligible web pages.
 - **`management`:** Display installed extension details and icons in Arcflow's interface.
+- **`alarms`:** Periodically run the optional local Auto-Archive sweep so inactive unpinned tabs can be moved to the local Archive drawer according to the user's chosen timer (skipping pinned and audible tabs).
 - **`<all_urls>` host access:** Provide the in-page interface and optional styling across sites. Chrome internal and other browser-restricted pages remain inaccessible.
 
 ## Privacy policy URL content

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Arcflow",
-  "version": "1.0.1",
-  "description": "Arc-inspired sidebar, command bar, tab organization, and workspace styling for Chrome.",
+  "version": "1.1.0",
+  "description": "Arc-inspired sidebar, command bar, spaces, favorites, archive, and workspace styling for Chrome.",
   "permissions": [
     "storage",
     "tabs",
@@ -12,7 +12,8 @@
     "downloads",
     "downloads.open",
     "scripting",
-    "management"
+    "management",
+    "alarms"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -74,12 +75,12 @@
       },
       "description": "Copy the current page URL"
     },
-    "toggle-frameless-window": {
+    "toggle-sidebar": {
       "suggested_key": {
-        "default": "Alt+Shift+F",
-        "mac": "Command+Shift+D"
+        "default": "Ctrl+Shift+S",
+        "mac": "MacCtrl+Shift+S"
       },
-      "description": "Toggle Chrome Full Screen"
+      "description": "Toggle the Arcflow vertical sidebar"
     }
   }
 }

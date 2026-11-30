@@ -74,7 +74,14 @@
     pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4L19.5 9L17.5 11L15 10.2L11.5 13.7L12.3 16.2L10.7 17.8L6.2 13.3L7.8 11.7L10.3 12.5L13.8 9L13 6.5L14.5 4Z" fill="currentColor" fill-opacity="0.16"></path><path d="M4.5 19.5L8.5 15.5"></path></svg>`,
     history: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12C3.5 7.3 7.3 3.5 12 3.5C16.7 3.5 20.5 7.3 20.5 12C20.5 16.7 16.7 20.5 12 20.5C8.9 20.5 6.2 18.8 4.7 16.3"></path><polyline points="3.5 7.5 3.5 12 8 12"></polyline><polyline points="12 7.5 12 12 15 14"></polyline></svg>`,
     downloads: `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path d="M0 0h24v24H0z" fill="none"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.877a2 2 0 0 0 1.94-1.515L22 17"/></svg>`,
-    palette: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7.03 3 3 6.8 3 11.5C3 16.2 7.03 20 12 20C13.38 20 14.5 18.88 14.5 17.5C14.5 16.86 14.26 16.28 13.86 15.84C13.48 15.42 13.25 14.88 13.25 14.25C13.25 12.87 14.37 11.75 15.75 11.75H17.5C19.43 11.75 21 10.18 21 8.25C21 5.35 16.97 3 12 3Z" fill="currentColor" fill-opacity="0.14"></path><circle cx="7.5" cy="10.5" r="1" fill="currentColor"></circle><circle cx="10.5" cy="7.5" r="1" fill="currentColor"></circle><circle cx="14.5" cy="7.5" r="1" fill="currentColor"></circle></svg>`
+    palette: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7.03 3 3 6.8 3 11.5C3 16.2 7.03 20 12 20C13.38 20 14.5 18.88 14.5 17.5C14.5 16.86 14.26 16.28 13.86 15.84C13.48 15.42 13.25 14.88 13.25 14.25C13.25 12.87 14.37 11.75 15.75 11.75H17.5C19.43 11.75 21 10.18 21 8.25C21 5.35 16.97 3 12 3Z" fill="currentColor" fill-opacity="0.14"></path><circle cx="7.5" cy="10.5" r="1" fill="currentColor"></circle><circle cx="10.5" cy="7.5" r="1" fill="currentColor"></circle><circle cx="14.5" cy="7.5" r="1" fill="currentColor"></circle></svg>`,
+    archive: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1.5" fill="currentColor" fill-opacity="0.14"></rect><path d="M5 8.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5"></path><path d="M10 13h4"></path></svg>`,
+    volume: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.16"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`,
+    volumeOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.14"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`,
+    star: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor" fill-opacity="0.16"></polygon></svg>`,
+    reset: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>`,
+    trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>`,
+    moreDots: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4" fill="currentColor"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor"></circle><circle cx="19" cy="12" r="1.4" fill="currentColor"></circle></svg>`
   };
 
   const THEME_PALETTES = {
@@ -130,8 +137,59 @@
     hidePinnedTabBorder: false,
     edgeToEdge: false,
     diaShortcutsEnabled: true,
-    searchEngine: 'google'
+    searchEngine: 'google',
+    autoArchiveHours: 12,
+    stripTrackingParams: true,
+    pinnedSectionCollapsed: false
   };
+
+  let spaces = [{ id: 'default', name: 'Workspace', icon: '✦', themePreset: 'arc-lavender', frameColor: '#ebecf7', uiTheme: 'light' }];
+  let activeSpaceId = 'default';
+  let favorites = [];
+  let archiveCount = 0;
+  let activeDownloads = [];
+  const selectedTabIds = new Set();
+  let lastClickedTabId = null;
+  let lastUndoBatch = null;
+  let contextMenuEl = null;
+  let folderPreviewEl = null;
+  let folderPreviewHideTimer = null;
+  let sidebarScrollAreaEl = null;
+  let sidebarOverflowPillEl = null;
+  let sidebarUrlProgressEl = null;
+  let sidebarPinnedTabsEl = null;
+  let sidebarAudioTrayEl = null;
+  let sidebarDlProgressEl = null;
+  let sidebarSpacesBarEl = null;
+  let sidebarBulkBarEl = null;
+  let sidebarPinnedCollapseBtnEl = null;
+  let archiveVisible = false;
+  let setArchiveVisible = () => {};
+  let cleanupArchiveView = () => {};
+  let cleanupWindowFocusListeners = () => {};
+
+  const TRACKING_PARAM_PREFIXES = ['utm_'];
+  const TRACKING_PARAM_KEYS = new Set([
+    'fbclid', 'gclid', 'dclid', 'gbraid', 'wbraid', 'msclkid', 'yclid',
+    'mc_cid', 'mc_eid', 'igshid', 'si', 'ref_src', 'ref_url', 'spm', '_hsenc', '_hsmi'
+  ]);
+  function cleanUrlForSupercopy(rawUrl) {
+    if (!settings.stripTrackingParams) return rawUrl;
+    try {
+      const parsed = new URL(rawUrl);
+      let changed = false;
+      for (const key of Array.from(parsed.searchParams.keys())) {
+        const lower = key.toLowerCase();
+        if (TRACKING_PARAM_KEYS.has(lower) || TRACKING_PARAM_PREFIXES.some((p) => lower.startsWith(p))) {
+          parsed.searchParams.delete(key);
+          changed = true;
+        }
+      }
+      return changed ? parsed.toString() : rawUrl;
+    } catch {
+      return rawUrl;
+    }
+  }
 
   let isOpen = false;
   let currentPaletteMode = 'command';
@@ -247,6 +305,12 @@
       input.replaceWith(sbSectionLabelEl);
       if (save) {
         try {
+          await chrome.runtime.sendMessage({
+            type: 'DIA_MANAGE_SPACES',
+            action: 'rename',
+            spaceId: activeSpaceId,
+            name: workspaceName
+          });
           await chrome.storage.sync.set({ workspaceName });
         } catch {
           // The in-memory label remains usable if sync storage is unavailable.
@@ -1166,7 +1230,9 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 6.5px 9px;
+        height: 36px;
+        padding: 0 9px;
+        box-sizing: border-box;
         border-radius: 9px;
         font-size: 12.5px;
         font-weight: 550;
@@ -1227,10 +1293,12 @@
         flex-direction: column;
         gap: 1px;
         padding: 2px 0 4px 12px;
+        min-width: 0;
       }
 
       .dia-sb-folder-reveal {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: 1fr;
         transition: grid-template-rows 200ms cubic-bezier(.25,.8,.4,1);
       }
@@ -1239,6 +1307,7 @@
       }
       .dia-sb-folder-clip {
         min-height: 0;
+        min-width: 0;
         overflow: clip;
       }
       .dia-sb-folder-chevron {
@@ -1258,12 +1327,16 @@
         display: flex;
         align-items: center;
         gap: 9px;
-        padding: 7.5px 10px;
+        height: 36px;
+        padding: 0 10px;
         border-radius: 10px;
         cursor: pointer;
         font-size: 12.5px;
         font-weight: 450;
         color: var(--text-secondary);
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
         transition: background 100ms ease, color 100ms ease, box-shadow 120ms ease;
       }
 
@@ -1304,6 +1377,7 @@
 
       .dia-sb-tab-title {
         flex: 1;
+        min-width: 0;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1318,12 +1392,10 @@
         border: none;
         background: transparent;
         color: var(--text-muted);
-        display: flex;
+        display: none;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        opacity: 0;
-        transition: opacity 100ms ease;
       }
 
       .dia-sb-tab-close svg {
@@ -1332,8 +1404,9 @@
         flex-shrink: 0;
       }
 
-      .dia-sb-tab:hover .dia-sb-tab-close {
-        opacity: 1;
+      .dia-sb-tab:hover .dia-sb-tab-close,
+      .dia-sb-tab:focus-within .dia-sb-tab-close {
+        display: flex;
       }
 
       .dia-sb-tab-close:hover {
@@ -1341,13 +1414,23 @@
         color: var(--text-muted);
       }
 
-      /* Bottom Utility Bar (macOS Arc Bottom Bar with Archive, Extensions Stack, and +) */
+      /* Bottom Utility Bar: Left (Downloads), Center (Spaces), Right (Settings) */
       .dia-sb-footer {
-        display: flex;
+        display: grid;
+        grid-template-columns: 32px 1fr 32px;
         align-items: center;
-        justify-content: space-between;
         padding: 6px 10px 8px;
         border-top: 1px solid var(--surface-divider);
+      }
+      .dia-sb-footer-left {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+      }
+      .dia-sb-footer-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
       }
 
       .dia-sb-footer > .dia-sb-icon-btn {
@@ -1568,6 +1651,423 @@
       }
       .dia-toast[data-kind="error"] .dia-toast-badge { background: #e5484d; }
       .dia-toast[data-kind="info"] .dia-toast-badge { background: #3478f6; }
+      .dia-toast-undo {
+        margin-left: 6px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.22);
+        background: rgba(255,255,255,0.12);
+        color: inherit;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 650;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+      .dia-toast-undo:hover { background: rgba(255,255,255,0.22); }
+      .dia-toast.has-action { pointer-events: auto; }
+
+      /* ---- v1.1.0 Arc Sidebar Enhancements ---- */
+      .dia-sidebar.is-window-unfocused {
+        opacity: 0.78;
+        transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Inline URL loading progress bar */
+      .dia-sb-url-bar { position: relative; overflow: hidden; }
+      .dia-sb-url-progress {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 2px;
+        width: 0%;
+        background: var(--accent, #5e5ce6);
+        opacity: 0;
+        transition: width 240ms ease, opacity 200ms ease;
+        pointer-events: none;
+      }
+      .dia-sb-url-progress.is-loading {
+        opacity: 0.9;
+        width: 72%;
+        animation: dia-url-load-pulse 1.3s ease-in-out infinite;
+      }
+      @keyframes dia-url-load-pulse {
+        0% { width: 18%; }
+        60% { width: 82%; }
+        100% { width: 92%; }
+      }
+
+      /* Favorites badges & custom icons */
+      .dia-sb-pin-tile { position: relative; }
+      .dia-sb-pin-emoji { font-size: 16px; line-height: 1; }
+      .dia-sb-pin-audio-dot {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent, #5e5ce6);
+        box-shadow: 0 0 0 2px var(--sb-bg, #ebecf7);
+        animation: dia-audio-pulse 1.2s ease-in-out infinite;
+      }
+      @keyframes dia-audio-pulse {
+        0%, 100% { transform: scale(0.85); opacity: 0.75; }
+        50% { transform: scale(1.15); opacity: 1; }
+      }
+
+      /* Space header actions & Collapsible Pinned section */
+      .dia-sb-space-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-left: auto;
+      }
+      .dia-sb-space-icon {
+        font-size: 13px;
+        margin-right: 4px;
+        opacity: 0.85;
+      }
+      .dia-sb-pin-collapse-btn {
+        border: 0;
+        background: transparent;
+        color: var(--sb-text-muted);
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 140ms ease, background 120ms ease, transform 160ms ease;
+      }
+      .dia-sb-tools:hover .dia-sb-pin-collapse-btn,
+      .dia-sb-pin-collapse-btn.is-collapsed,
+      .dia-sb-pin-collapse-btn:focus-visible {
+        opacity: 1;
+      }
+      .dia-sb-pin-collapse-btn:hover { background: var(--sb-item-hover); color: var(--sb-text); }
+      .dia-sb-pin-collapse-btn.is-collapsed svg { transform: rotate(180deg); }
+      .dia-sb-section-label.is-pinned-collapsed { font-weight: 700; color: var(--sb-text); }
+
+      /* Pinned Tab rows (Space-specific persistent tabs above divider) */
+      .dia-sb-pinned-tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-bottom: 4px;
+      }
+      .dia-sb-pinned-tabs.is-collapsed,
+      .dia-sb-folders-list.is-collapsed {
+        display: none !important;
+      }
+      .dia-sb-tab-fav.is-resettable {
+        cursor: pointer;
+        position: relative;
+      }
+      .dia-sb-tab-fav.is-resettable::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        right: -1px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent, #5e5ce6);
+      }
+
+      /* Divider with hover Clear button */
+      .dia-sb-divider-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 6px 2px;
+        min-height: 18px;
+      }
+      .dia-sb-divider-wrap .dia-sb-divider {
+        flex: 1;
+        margin: 0;
+      }
+      .dia-sb-clear-btn {
+        border: 0;
+        background: transparent;
+        color: var(--sb-text-muted);
+        font: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 1px 6px;
+        border-radius: 5px;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 140ms ease, background 120ms ease, color 120ms ease;
+      }
+      .dia-sb-divider-wrap:hover .dia-sb-clear-btn,
+      .dia-sb-clear-btn:focus-visible {
+        opacity: 1;
+      }
+      .dia-sb-clear-btn:hover {
+        background: var(--sb-item-hover);
+        color: var(--sb-text);
+      }
+
+      /* Multi-Select Highlight & Floating Bulk Bar */
+      .dia-sb-tab.is-selected {
+        background: color-mix(in srgb, var(--accent, #5e5ce6) 18%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #5e5ce6) 45%, transparent);
+      }
+      .dia-sb-tab-audio-btn {
+        border: 0;
+        background: transparent;
+        color: var(--accent, #5e5ce6);
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex: none;
+      }
+      .dia-sb-tab-audio-btn:hover { background: var(--sb-item-hover); }
+      .dia-sb-tab-audio-btn svg { width: 13px; height: 13px; }
+      .dia-sb-bulk-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        padding: 6px 8px;
+        margin: 4px 0 6px;
+        border-radius: 10px;
+        background: var(--sb-item-active);
+        border: 1px solid var(--sb-border);
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .dia-sb-bulk-bar.is-visible { display: flex; }
+      .dia-sb-bulk-actions { display: flex; align-items: center; gap: 3px; }
+      .dia-sb-bulk-btn {
+        border: 0;
+        background: var(--sb-item-hover);
+        color: var(--sb-text);
+        font: inherit;
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 3px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .dia-sb-bulk-btn:hover { background: var(--accent, #5e5ce6); color: #fff; }
+
+      /* Active-tab overflow indicator */
+      .dia-sb-overflow-pill {
+        position: absolute;
+        left: 50%;
+        bottom: 66px;
+        transform: translateX(-50%);
+        z-index: 6;
+        display: none;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--sb-border);
+        background: var(--sb-item-active);
+        color: var(--sb-text);
+        font: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+        cursor: pointer;
+      }
+      .dia-sb-overflow-pill.is-visible { display: inline-flex; }
+
+      /* Mini Audio Player Tray */
+      .dia-sb-audio-tray {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        padding: 6px 8px;
+        margin: 4px 8px 0;
+        border-radius: 10px;
+        background: var(--sb-item-hover);
+        border: 1px solid var(--sb-border);
+      }
+      .dia-sb-audio-tray.is-visible { display: flex; }
+      .dia-sb-audio-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .dia-sb-audio-title-wrap {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .dia-sb-audio-title {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--sb-text);
+      }
+      .dia-sb-audio-title.is-marquee {
+        animation: dia-marquee 8s linear infinite;
+      }
+      @keyframes dia-marquee {
+        0%, 20% { transform: translateX(0); }
+        80%, 100% { transform: translateX(-45%); }
+      }
+
+      /* In-progress Download Pill */
+      .dia-sb-dl-progress {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        padding: 6px 8px;
+        margin: 4px 8px 0;
+        border-radius: 10px;
+        background: var(--sb-item-hover);
+        border: 1px solid var(--sb-border);
+        font-size: 11px;
+      }
+      .dia-sb-dl-progress.is-visible { display: flex; }
+      .dia-sb-dl-row { display: flex; align-items: center; gap: 6px; }
+      .dia-sb-dl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+      .dia-sb-dl-bar-track { height: 3px; border-radius: 99px; background: rgba(128,128,140,0.22); overflow: hidden; }
+      .dia-sb-dl-bar-fill { height: 100%; background: var(--accent, #5e5ce6); transition: width 200ms ease; }
+
+      /* Space Switcher Bar in Footer */
+      .dia-sb-spaces-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 0 4px;
+      }
+      .dia-sb-spaces-bar::-webkit-scrollbar { display: none; }
+      .dia-sb-space-dot {
+        border: 0;
+        background: transparent;
+        color: var(--sb-text-muted);
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        cursor: pointer;
+        flex: none;
+        transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+      }
+      .dia-sb-space-dot:hover { background: var(--sb-item-hover); color: var(--sb-text); }
+      .dia-sb-space-dot.is-active {
+        background: var(--sb-item-active);
+        color: var(--sb-text);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      }
+
+      /* Folder Hover Preview Popover & Right-Click Context Menu */
+      .dia-ctx-menu,
+      .dia-folder-preview {
+        position: fixed;
+        z-index: 2147483647;
+        min-width: 190px;
+        max-width: 260px;
+        padding: 5px;
+        border-radius: 11px;
+        background: var(--modal-bg, #ffffff);
+        color: var(--modal-text, #1f1f24);
+        border: 1px solid var(--sb-border, rgba(0,0,0,0.12));
+        box-shadow: 0 14px 36px rgba(0,0,0,0.22);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 12px;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .dia-ctx-menu.is-open,
+      .dia-folder-preview.is-open { display: flex; }
+      .dia-ctx-item {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        padding: 6px 9px;
+        border-radius: 7px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .dia-ctx-item:hover { background: var(--sb-item-hover, rgba(120,120,140,0.14)); }
+      .dia-ctx-item.is-danger { color: #e5484d; }
+      .dia-ctx-sep { height: 1px; background: var(--sb-border, rgba(120,120,140,0.18)); margin: 3px 4px; }
+      .dia-ctx-label { font-size: 10.5px; font-weight: 600; opacity: 0.6; padding: 3px 9px 1px; }
+      .dia-folder-preview input {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid var(--sb-border);
+        border-radius: 7px;
+        padding: 5px 8px;
+        background: var(--sb-item-hover);
+        color: inherit;
+        font: inherit;
+        outline: none;
+        margin-bottom: 4px;
+      }
+      .dia-folder-preview-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+      .dia-sb-folder-search-btn {
+        border: 0;
+        background: transparent;
+        color: var(--sb-text-muted);
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex: none;
+      }
+      .dia-sb-group-header:hover .dia-sb-folder-search-btn,
+      .dia-sb-group-header:focus-within .dia-sb-folder-search-btn { display: inline-flex; }
+      .dia-sb-folder-search-btn:hover { background: var(--sb-item-hover); color: var(--sb-text); }
+      .dia-sb-folder-search-btn svg { width: 16px; height: 16px; }
+      .dia-folder-preview-item {
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      .dia-folder-preview-fav {
+        width: 15px;
+        height: 15px;
+        flex: 0 0 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .dia-folder-preview-fav img {
+        width: 15px;
+        height: 15px;
+        border-radius: 3px;
+        object-fit: contain;
+        display: block;
+      }
+      .dia-folder-preview-fav svg {
+        width: 14px;
+        height: 14px;
+        opacity: 0.72;
+      }
+      .dia-sb-folder-emoji { font-size: 15px; line-height: 1; }
     `;
 
     // Left Edge Physical Sensor Strip
@@ -1656,9 +2156,21 @@
 
     const backBtn = document.createElement('button');
     backBtn.className = 'dia-sb-icon-btn';
-    backBtn.title = 'Back (⌘[)';
+    backBtn.title = 'Back (⌘[ · ⌘-click for new tab)';
     backBtn.innerHTML = ICONLY.arrowLeft;
-    backBtn.addEventListener('click', () => window.history.back());
+    backBtn.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey) {
+        chrome.runtime.sendMessage({ type: 'DIA_DUPLICATE_TAB' }).catch(() => {});
+        return;
+      }
+      window.history.back();
+    });
+    backBtn.addEventListener('auxclick', (e) => {
+      if (e.button === 1) {
+        e.preventDefault();
+        chrome.runtime.sendMessage({ type: 'DIA_DUPLICATE_TAB' }).catch(() => {});
+      }
+    });
 
     const fwdBtn = document.createElement('button');
     fwdBtn.className = 'dia-sb-icon-btn';
@@ -1668,9 +2180,16 @@
 
     const reloadBtn = document.createElement('button');
     reloadBtn.className = 'dia-sb-icon-btn';
-    reloadBtn.title = 'Reload Page (⌘R)';
+    reloadBtn.title = 'Reload Page (⌘R · ⌘-click to Duplicate Tab)';
     reloadBtn.innerHTML = ICONLY.reload;
-    reloadBtn.addEventListener('click', () => window.location.reload());
+    reloadBtn.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey) {
+        chrome.runtime.sendMessage({ type: 'DIA_DUPLICATE_TAB' }).catch(() => {});
+        showToast('Duplicated tab');
+        return;
+      }
+      window.location.reload();
+    });
 
     sbNavGroup.appendChild(backBtn);
     sbNavGroup.appendChild(fwdBtn);
@@ -1682,7 +2201,7 @@
     // Clickable URL Pill in Sidebar
     const sbUrlBar = document.createElement('div');
     sbUrlBar.className = 'dia-sb-url-bar';
-    sbUrlBar.title = 'Click to edit URL or search in Command Bar (⌘L)';
+    sbUrlBar.title = 'Click to edit URL or search (⌘L) · Right-click for Site Actions';
 
     const sbLock = document.createElement('span');
     sbLock.className = 'dia-sb-url-lock';
@@ -1695,7 +2214,7 @@
     // Pointer 6: Copy URL icon by default -> Pill on hover -> Copied with tick on click
     const sbCopyBtn = document.createElement('button');
     sbCopyBtn.className = 'dia-sb-copy-btn';
-    sbCopyBtn.title = 'Copy Current URL (⌘⇧C)';
+    sbCopyBtn.title = 'Supercopy Current URL (⌘⇧C)';
     sbCopyBtn.setAttribute('aria-label', 'Copy current URL');
     sbCopyBtn.innerHTML = `${ICONLY.copy}<span class="dia-copy-label">Copy</span>`;
     sbCopyBtn.addEventListener('click', (e) => {
@@ -1703,35 +2222,120 @@
       copyPageUrl('url', sbCopyBtn);
     });
 
+    sidebarUrlProgressEl = document.createElement('div');
+    sidebarUrlProgressEl.className = 'dia-sb-url-progress';
+
     sbUrlBar.addEventListener('click', () => {
       openPalette('url');
+    });
+    sbUrlBar.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openContextMenu(e.clientX, e.clientY, [
+        { label: 'Copy Clean URL', shortcut: '⌘⇧C', onClick: () => copyPageUrl('url', sbCopyBtn) },
+        { label: 'Copy URL as Markdown', shortcut: '⌘⇧⌥C', onClick: () => copyPageUrl('markdown') },
+        { type: 'sep' },
+        { label: 'Duplicate Tab', onClick: async () => { await chrome.runtime.sendMessage({ type: 'DIA_DUPLICATE_TAB' }); showToast('Duplicated tab'); } },
+        { label: 'Add Page to Favorites', onClick: async () => {
+          const res = await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_FAVORITES', action: 'add', url: window.location.href, title: document.title });
+          if (res?.ok) showToast(res.existed ? 'Already in Favorites' : 'Added to Favorites', res.existed ? 'info' : 'success');
+          else showToast(res?.error || 'Could not add favorite', 'error');
+        }},
+        { type: 'sep' },
+        { label: 'Chrome Site Settings…', onClick: () => chrome.runtime.sendMessage({ type: 'DIA_OPEN_SITE_SETTINGS', origin: window.location.origin }) }
+      ]);
     });
 
     sbUrlBar.appendChild(sbLock);
     sbUrlBar.appendChild(sidebarUrlLabelEl);
     sbUrlBar.appendChild(sbCopyBtn);
+    sbUrlBar.appendChild(sidebarUrlProgressEl);
 
-    // Pinned Tabs 3-Column Grid (matching macOS Arc reference)
+    // Global Favorites 3-Column Grid (persistent across all Spaces, up to 12)
     sidebarPinnedGridEl = document.createElement('div');
     sidebarPinnedGridEl.className = 'dia-sb-pinned-grid';
+    sidebarPinnedGridEl.addEventListener('dragover', (event) => {
+      if (getDraggedTabId(event) !== null) event.preventDefault();
+    });
+    sidebarPinnedGridEl.addEventListener('drop', async (event) => {
+      const tabId = getDraggedTabId(event);
+      if (tabId === null) return;
+      event.preventDefault();
+      const tab = openTabs.find((t) => t.id === tabId);
+      if (!tab?.url) return;
+      const res = await chrome.runtime.sendMessage({
+        type: 'DIA_MANAGE_FAVORITES',
+        action: 'add',
+        url: tab.url,
+        title: tab.title,
+        favIconUrl: tab.favIconUrl
+      });
+      if (res?.ok) showToast(res.existed ? 'Already in Favorites' : 'Added to Favorites', res.existed ? 'info' : 'success');
+      else showToast(res?.error || 'Could not add Favorite', 'error');
+      await refreshSidebarTabs();
+    });
 
-    // Pointer 1: Space Header + Folder AI Icon by default -> Pushes in "Tidy up" on hover
+    // Space Header + Collapse Pinned + Organize button
     const sbTools = document.createElement('div');
     sbTools.className = 'dia-sb-tools';
 
     sbSectionLabelEl = document.createElement('span');
     sbSectionLabelEl.className = 'dia-sb-section-label';
     sbSectionLabelEl.textContent = workspaceName;
-    sbSectionLabelEl.title = 'Rename workspace';
+    sbSectionLabelEl.title = 'Click to rename Space · Right-click for Space options';
     sbSectionLabelEl.tabIndex = 0;
     sbSectionLabelEl.setAttribute('role', 'button');
-    sbSectionLabelEl.setAttribute('aria-label', 'Rename workspace');
+    sbSectionLabelEl.setAttribute('aria-label', 'Rename Space');
     sbSectionLabelEl.addEventListener('click', beginWorkspaceRename);
     sbSectionLabelEl.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         beginWorkspaceRename();
       }
+    });
+    sbTools.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const curSpace = spaces.find((s) => s.id === activeSpaceId) || spaces[0];
+      const items = [
+        { label: 'Rename Space', onClick: () => beginWorkspaceRename() },
+        { label: 'Change Space Icon…', onClick: async () => {
+          const next = window.prompt('Enter an emoji or symbol for this Space:', curSpace?.icon || '✦');
+          if (next && next.trim()) {
+            await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'setIcon', spaceId: activeSpaceId, icon: next.trim() });
+            await refreshSidebarTabs();
+          }
+        }},
+        { label: 'Cycle Space Theme', onClick: () => cycleSpaceTheme() },
+        { label: settings.pinnedSectionCollapsed ? 'Expand Pinned Section' : 'Collapse Pinned Section', onClick: () => togglePinnedSectionCollapsed() },
+        { type: 'sep' },
+        { label: 'New Space…', onClick: () => promptCreateSpace() }
+      ];
+      if (spaces.length > 1) {
+        items.push({
+          label: `Delete "${curSpace?.name || 'Space'}"`,
+          danger: true,
+          onClick: async () => {
+            if (!window.confirm(`Delete Space "${curSpace?.name || 'Space'}"? Its tabs will move to your main Space.`)) return;
+            await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'delete', spaceId: activeSpaceId });
+            await refreshSidebarTabs();
+            showToast('Deleted Space', 'info');
+          }
+        });
+      }
+      openContextMenu(e.clientX, e.clientY, items);
+    });
+
+    const sbSpaceActions = document.createElement('div');
+    sbSpaceActions.className = 'dia-sb-space-actions';
+
+    sidebarPinnedCollapseBtnEl = document.createElement('button');
+    sidebarPinnedCollapseBtnEl.className = 'dia-sb-pin-collapse-btn';
+    sidebarPinnedCollapseBtnEl.title = 'Collapse / Expand Pinned Section';
+    sidebarPinnedCollapseBtnEl.innerHTML = '<svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7.5 3-3 3 3"/></svg>';
+    sidebarPinnedCollapseBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePinnedSectionCollapsed();
     });
 
     const tidyBtn = document.createElement('button');
@@ -1740,8 +2344,14 @@
     tidyBtn.innerHTML = `${ICONLY.folderAi}<span class="dia-tidy-label">Organize</span>`;
     tidyBtn.addEventListener('click', () => runTidyTabs());
 
+    sbSpaceActions.appendChild(sidebarPinnedCollapseBtnEl);
+    sbSpaceActions.appendChild(tidyBtn);
     sbTools.appendChild(sbSectionLabelEl);
-    sbTools.appendChild(tidyBtn);
+    sbTools.appendChild(sbSpaceActions);
+
+    // Pinned Tabs (per-Space persistent tabs above Folders & Divider)
+    sidebarPinnedTabsEl = document.createElement('div');
+    sidebarPinnedTabsEl.className = 'dia-sb-pinned-tabs';
 
     // Smart Folders section (above the horizontal divider line, matching macOS Arc)
     sidebarFoldersListEl = document.createElement('div');
@@ -1758,17 +2368,34 @@
       await refreshSidebarTabs();
     });
 
-    // Subtle 1px horizontal divider separating Space/Folders from "+ New Tab" & Open Tabs
+    // Horizontal divider with hover "Clear" button (⌘⇧K)
     const sbDivider = document.createElement('div');
-    sbDivider.className = 'dia-sb-divider';
+    sbDivider.className = 'dia-sb-divider-wrap';
+    const sbDividerLine = document.createElement('div');
+    sbDividerLine.className = 'dia-sb-divider';
+    const sbClearBtn = document.createElement('button');
+    sbClearBtn.className = 'dia-sb-clear-btn';
+    sbClearBtn.type = 'button';
+    sbClearBtn.title = 'Clear unpinned Today tabs to Archive (⌘⇧K)';
+    sbClearBtn.textContent = 'Clear';
+    sbClearBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearTodayTabs();
+    });
+    sbDivider.appendChild(sbDividerLine);
+    sbDivider.appendChild(sbClearBtn);
 
-    // Pointer 3 + macOS Arc placement: Flush "+ New Tab" row right above open tabs (icon by default, text on hover, 0 left/right container padding, no tab count)
+    // Multi-Select Bulk Action Bar (appears when 2+ tabs selected via ⌘/⇧-click)
+    sidebarBulkBarEl = document.createElement('div');
+    sidebarBulkBarEl.className = 'dia-sb-bulk-bar';
+
+    // Pointer 3 + macOS Arc placement: Flush "+ New Tab" row right above open tabs
     const sbNewTabRow = document.createElement('div');
     sbNewTabRow.className = 'dia-sb-newtab-row';
 
     const newTabBtn = document.createElement('button');
     newTabBtn.className = 'dia-sb-newtab-btn';
-    newTabBtn.title = 'New Tab / Command Bar (⌘T)';
+    newTabBtn.title = 'New Tab / Command Bar (⌘K)';
     newTabBtn.innerHTML = `${ICONLY.plus}<span class="dia-newtab-label">New Tab</span>`;
     newTabBtn.addEventListener('click', () => {
       openPalette('command');
@@ -1776,19 +2403,30 @@
 
     sbNewTabRow.appendChild(newTabBtn);
 
-    // Open Tabs List
+    // Open Tabs List (supports drag-drop tabs AND drag-drop text to search)
     sidebarTabsListEl = document.createElement('div');
     sidebarTabsListEl.className = 'dia-sb-tabs';
     sidebarTabsListEl.addEventListener('dragover', (event) => {
-      if (getDraggedTabId(event) !== null) event.preventDefault();
+      if (getDraggedTabId(event) !== null || event.dataTransfer?.types?.includes('text/plain')) {
+        event.preventDefault();
+      }
     });
     sidebarTabsListEl.addEventListener('drop', async (event) => {
       if (event.target.closest('.dia-sb-tab, .dia-sb-folder')) return;
       const tabId = getDraggedTabId(event);
-      if (tabId === null) return;
-      event.preventDefault();
-      await moveSidebarTab(tabId, -1);
-      await refreshSidebarTabs();
+      if (tabId !== null) {
+        event.preventDefault();
+        await moveSidebarTab(tabId, -1);
+        await refreshSidebarTabs();
+        return;
+      }
+      const droppedText = event.dataTransfer?.getData('text/plain')?.trim();
+      if (droppedText) {
+        event.preventDefault();
+        const url = normalizeDestination(droppedText);
+        await chrome.runtime.sendMessage({ type: 'DIA_NAVIGATE', url, newTab: true });
+        showToast(`Opened "${droppedText.slice(0, 32)}"`);
+      }
     });
 
     // Bottom Utility Bar: Downloads and Theme Palette on the left, New Tab on the right.
@@ -1911,30 +2549,108 @@
       if (visible) { lastDownloadRender = ''; refreshDownloads(); downloadPoll = setInterval(refreshDownloads, 3000); }
       else { downloadRequest++; downloadsList.replaceChildren(); downloadsSearch.value = ''; }
     };
-    downloadsBtn.addEventListener('click', () => setDownloadsVisible(!downloadsVisible));
+    downloadsBtn.addEventListener('click', () => {
+      if (!downloadsVisible && archiveVisible) setArchiveVisible(false);
+      setDownloadsVisible(!downloadsVisible);
+    });
     downloadsShadow.querySelector('.back').addEventListener('click', () => setDownloadsVisible(false));
     downloadsSearch.addEventListener('input', () => { clearTimeout(downloadSearchTimer); downloadSearchTimer = setTimeout(refreshDownloads, 180); });
     cleanupDownloadsView = () => { downloadsVisible = false; document.documentElement.removeAttribute('data-dia-downloads-open'); downloadRequest++; clearInterval(downloadPoll); clearTimeout(downloadSearchTimer); };
 
-    const themeCycleBtn = document.createElement('button');
-    themeCycleBtn.className = 'dia-sb-icon-btn';
-    themeCycleBtn.title = 'Cycle Space Theme Palette';
-    themeCycleBtn.innerHTML = ICONLY.palette;
-    themeCycleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      cycleSpaceTheme();
+    // Archive Drawer (searchable archived tabs, matching Downloads view)
+    const archiveBtn = document.createElement('button');
+    archiveBtn.className = 'dia-sb-icon-btn';
+    archiveBtn.title = 'Archived Tabs';
+    archiveBtn.setAttribute('aria-label', 'Show archived tabs');
+    archiveBtn.setAttribute('aria-pressed', 'false');
+    archiveBtn.innerHTML = ICONLY.archive;
+    const archiveHost = document.createElement('div');
+    archiveHost.style.cssText = 'display:none; flex:1; min-height:0; overflow:hidden;';
+    const archiveShadow = archiveHost.attachShadow({ mode: 'closed' });
+    archiveShadow.innerHTML = `<style>
+      :host{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text-primary,#24252b)}
+      *{box-sizing:border-box} .panel{height:100%;display:flex;flex-direction:column;padding:10px 10px 4px;gap:10px}
+      .heading{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+      .heading-title{flex:1}
+      button{font:inherit;cursor:pointer;color:inherit} .back{border:0;background:transparent;font-size:19px;padding:2px 5px;border-radius:6px}
+      .clear-all{border:0;background:rgba(127,127,140,.14);font-size:11px;font-weight:600;padding:4px 8px;border-radius:7px}
+      .clear-all:hover{background:rgba(229,72,77,.18);color:#e5484d}
+      input{width:100%;border:1px solid rgba(120,120,135,.22);border-radius:9px;padding:8px;background:rgba(127,127,140,.09);color:inherit;font:inherit;font-size:12px;outline:none}
+      .list{overflow-y:auto;min-height:0;flex:1} .item{padding:8px 6px;border-bottom:1px solid rgba(130,130,140,.14);border-radius:8px;cursor:pointer}
+      .item:hover{background:rgba(127,127,140,.1)}
+      .title{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .meta{font-size:10.5px;opacity:.68;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .empty{font-size:12px;opacity:.7;padding:12px 2px;line-height:1.5}
+    </style><div class="panel"><div class="heading"><button class="back" type="button" aria-label="Back to tabs">←</button><span class="heading-title">Archive</span><button class="clear-all" type="button">Clear All</button></div><input type="search" aria-label="Search archive" placeholder="Search archived tabs"><div class="list" aria-live="polite"></div></div>`;
+    const archiveListEl = archiveShadow.querySelector('.list');
+    const archiveSearchEl = archiveShadow.querySelector('input');
+    let archiveSearchTimer = null;
+    const refreshArchive = async () => {
+      try {
+        const res = await chrome.runtime.sendMessage({ type: 'DIA_GET_ARCHIVE', query: archiveSearchEl.value });
+        if (!archiveVisible) return;
+        const items = res?.items || [];
+        archiveListEl.replaceChildren();
+        if (!items.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty';
+          empty.textContent = archiveSearchEl.value ? 'No matching archived tabs.' : 'Cleared and auto-archived tabs will appear here.';
+          archiveListEl.append(empty);
+          return;
+        }
+        for (const item of items) {
+          const row = document.createElement('div');
+          row.className = 'item';
+          row.title = `Click to restore: ${item.url}`;
+          const title = document.createElement('div');
+          title.className = 'title';
+          title.textContent = item.title || item.url;
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          const when = item.archivedAt ? new Date(item.archivedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+          meta.textContent = [formatCleanHost(item.url), when].filter(Boolean).join(' · ');
+          row.append(title, meta);
+          row.addEventListener('click', async () => {
+            await chrome.runtime.sendMessage({ type: 'DIA_RESTORE_ARCHIVE_ITEM', id: item.id });
+            setArchiveVisible(false);
+            showToast('Restored tab from Archive');
+          });
+          archiveListEl.append(row);
+        }
+      } catch {
+        if (archiveVisible) archiveListEl.textContent = 'Could not load archive.';
+      }
+    };
+    setArchiveVisible = (visible) => {
+      if (visible && downloadsVisible) setDownloadsVisible(false);
+      archiveVisible = visible;
+      hiddenInDownloads.forEach((el) => { el.style.display = visible ? 'none' : ''; });
+      if (sidebarPinnedTabsEl) sidebarPinnedTabsEl.style.display = visible ? 'none' : '';
+      if (sidebarBulkBarEl) sidebarBulkBarEl.style.display = visible ? 'none' : '';
+      archiveHost.style.display = visible ? 'block' : 'none';
+      archiveBtn.classList.toggle('is-active', visible);
+      archiveBtn.setAttribute('aria-pressed', String(visible));
+      if (visible) refreshArchive();
+      else { archiveListEl.replaceChildren(); archiveSearchEl.value = ''; }
+    };
+    archiveBtn.addEventListener('click', () => setArchiveVisible(!archiveVisible));
+    archiveShadow.querySelector('.back').addEventListener('click', () => setArchiveVisible(false));
+    archiveShadow.querySelector('.clear-all').addEventListener('click', async () => {
+      if (!window.confirm('Clear all archived tabs?')) return;
+      await chrome.runtime.sendMessage({ type: 'DIA_CLEAR_ARCHIVE' });
+      refreshArchive();
+      showToast('Archive cleared', 'info');
     });
+    archiveSearchEl.addEventListener('input', () => { clearTimeout(archiveSearchTimer); archiveSearchTimer = setTimeout(refreshArchive, 160); });
+    cleanupArchiveView = () => { archiveVisible = false; clearTimeout(archiveSearchTimer); };
 
+    sbFooterLeft.className = 'dia-sb-footer-left';
     sbFooterLeft.appendChild(downloadsBtn);
-    sbFooterLeft.appendChild(themeCycleBtn);
 
-    const quickAddBtn = document.createElement('button');
-    quickAddBtn.className = 'dia-sb-icon-btn';
-    quickAddBtn.title = 'New Tab / Command Bar (⌘T)';
-    quickAddBtn.innerHTML = ICONLY.plus;
-    quickAddBtn.addEventListener('click', () => {
-      openPalette('command');
-    });
+    // Space Switcher Bar in Footer Center (geometric shapes)
+    sidebarSpacesBarEl = document.createElement('div');
+    sidebarSpacesBarEl.className = 'dia-sb-spaces-bar';
+    sidebarSpacesBarEl.setAttribute('aria-label', 'Spaces');
 
     const settingsBtn = document.createElement('button');
     settingsBtn.className = 'dia-sb-icon-btn';
@@ -1943,8 +2659,8 @@
     settingsBtn.setAttribute('aria-expanded', 'false');
     settingsBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12.88v-1.76c0-1.04.85-1.9 1.9-1.9 1.81 0 2.55-1.28 1.64-2.85-.52-.9-.21-2.07.7-2.59l1.73-.99c.79-.47 1.81-.19 2.28.6l.11.19c.9 1.57 2.38 1.57 3.29 0l.11-.19c.47-.79 1.49-1.07 2.28-.6l1.73.99c.91.52 1.22 1.69.7 2.59-.91 1.57-.17 2.85 1.64 2.85 1.05 0 1.9.85 1.9 1.9v1.76c0 1.04-.85 1.9-1.9 1.9-1.81 0-2.55 1.28-1.64 2.85.52.9.21 2.07-.7 2.59l-1.73.99c-.79.47-1.81.19-2.28-.6l-.11-.19c-.9-1.57-2.38-1.57-3.29 0l-.11.19c-.47.79-1.49 1.07-2.28.6l-1.73-.99c-.91-.52-1.22-1.69-.7-2.59.91-1.57.17-2.85-1.64-2.85-1.05 0-1.9-.86-1.9-1.9Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const settingsGroup = document.createElement('div');
-    settingsGroup.className = 'dia-sb-nav-group';
-    settingsGroup.append(quickAddBtn, settingsBtn);
+    settingsGroup.className = 'dia-sb-footer-right';
+    settingsGroup.append(settingsBtn);
     const panelHost = document.createElement('div');
     panelHost.style.cssText = 'position:fixed;z-index:2147483647;display:none;';
     const panelRoot = panelHost.attachShadow({ mode: 'closed' });
@@ -2013,30 +2729,93 @@
     cleanupSettingsPanel = () => { closePanel(); window.removeEventListener('message', onSettingsMessage); window.removeEventListener('resize', onSettingsResize); document.removeEventListener('pointerdown', onSettingsOutside, true); };
 
     sbFooter.appendChild(sbFooterLeft);
+    sbFooter.appendChild(sidebarSpacesBarEl);
     sbFooter.appendChild(settingsGroup);
     shadow.appendChild(panelHost);
+
+    // Context Menu & Folder Hover Preview Popovers
+    contextMenuEl = document.createElement('div');
+    contextMenuEl.className = 'dia-ctx-menu';
+    contextMenuEl.setAttribute('role', 'menu');
+    shadow.appendChild(contextMenuEl);
+
+    folderPreviewEl = document.createElement('div');
+    folderPreviewEl.className = 'dia-folder-preview';
+    folderPreviewEl.addEventListener('mouseenter', () => {
+      if (folderPreviewHideTimer) clearTimeout(folderPreviewHideTimer);
+    });
+    folderPreviewEl.addEventListener('mouseleave', () => {
+      folderPreviewHideTimer = setTimeout(() => folderPreviewEl?.classList.remove('is-open'), 180);
+    });
+    shadow.appendChild(folderPreviewEl);
 
     const sbScrollArea = document.createElement('div');
     sbScrollArea.className = 'dia-sb-scroll-area';
     sbScrollArea.setAttribute('aria-label', 'Tabs and folders');
     sbScrollArea.appendChild(sidebarPinnedGridEl);
     sbScrollArea.appendChild(sbTools);
+    sbScrollArea.appendChild(sidebarPinnedTabsEl);
     sbScrollArea.appendChild(sidebarFoldersListEl);
     sbScrollArea.appendChild(sbDivider);
+    sbScrollArea.appendChild(sidebarBulkBarEl);
     sbScrollArea.appendChild(sbNewTabRow);
     sbScrollArea.appendChild(sidebarTabsListEl);
+    sidebarScrollAreaEl = sbScrollArea;
+
+    // Double-click empty sidebar space -> New Tab / Command Bar
+    sbScrollArea.addEventListener('dblclick', (e) => {
+      if (e.target === sbScrollArea || e.target === sidebarTabsListEl) {
+        openPalette('command');
+      }
+    });
+
+    // Active-tab overflow indicator pill
+    sidebarOverflowPillEl = document.createElement('button');
+    sidebarOverflowPillEl.type = 'button';
+    sidebarOverflowPillEl.className = 'dia-sb-overflow-pill';
+    sidebarOverflowPillEl.textContent = 'Active Tab';
+    sidebarOverflowPillEl.addEventListener('click', () => {
+      const activeEl = sbScrollArea.querySelector('.dia-sb-tab.is-active, .dia-sb-pin-tile.is-active');
+      activeEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    sbScrollArea.addEventListener('scroll', () => updateActiveTabOverflowIndicator(), { passive: true });
+
+    // Mini Audio Player Tray & In-Progress Download Pill
+    sidebarAudioTrayEl = document.createElement('div');
+    sidebarAudioTrayEl.className = 'dia-sb-audio-tray';
+    sidebarDlProgressEl = document.createElement('div');
+    sidebarDlProgressEl.className = 'dia-sb-dl-progress';
 
     sidebarEl.appendChild(sbHeader);
     sidebarEl.appendChild(sbUrlBar);
     sidebarEl.appendChild(sbScrollArea);
+    sidebarEl.appendChild(sidebarOverflowPillEl);
     sidebarEl.appendChild(downloadHost);
+    sidebarEl.appendChild(archiveHost);
+    sidebarEl.appendChild(sidebarAudioTrayEl);
+    sidebarEl.appendChild(sidebarDlProgressEl);
     sidebarEl.appendChild(sbFooter);
+
+    // Click-through sidebar while Command Bar is open
+    sidebarEl.addEventListener('pointerdown', () => {
+      if (isOpen) closePalette(false);
+    }, true);
+
+    // Subtle dimming when browser window loses focus
+    const onWinBlur = () => sidebarEl?.classList.add('is-window-unfocused');
+    const onWinFocus = () => sidebarEl?.classList.remove('is-window-unfocused');
+    window.addEventListener('blur', onWinBlur);
+    window.addEventListener('focus', onWinFocus);
+    cleanupWindowFocusListeners = () => {
+      window.removeEventListener('blur', onWinBlur);
+      window.removeEventListener('focus', onWinFocus);
+    };
 
     sidebarResizeHandle = document.createElement('div');
     sidebarResizeHandle.className = 'dia-sb-resize-handle';
     sidebarResizeHandle.tabIndex = 0;
     sidebarResizeHandle.setAttribute('role', 'separator');
-    sidebarResizeHandle.setAttribute('aria-label', 'Resize sidebar');
+    sidebarResizeHandle.setAttribute('aria-label', 'Resize sidebar (double-click to reset)');
     sidebarResizeHandle.setAttribute('aria-orientation', 'vertical');
     sidebarResizeHandle.setAttribute('aria-valuemin', '180');
     sidebarResizeHandle.setAttribute('aria-valuemax', '480');
@@ -2044,11 +2823,21 @@
     sidebarEl.appendChild(sidebarResizeHandle);
 
     const saveSidebarWidth = () => chrome.storage.sync.set({ sidebarWidth }).catch(() => {});
+    // Double-click resize edge -> reset to standard 248px width
+    sidebarResizeHandle.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setSidebarWidth(248);
+      void saveSidebarWidth();
+      showToast('Sidebar width reset');
+    });
     let resizeStart = null;
+    let draggedToCollapse = false;
     sidebarResizeHandle.addEventListener('pointerdown', event => {
       if (event.button !== 0 || resizeStart) return;
       event.preventDefault();
       clearTimeout(sidebarHideTimer);
+      draggedToCollapse = false;
       resizeStart = {
         pointerId: event.pointerId,
         x: event.clientX,
@@ -2061,8 +2850,13 @@
     });
     const moveSidebarEdge = event => {
       if (event.pointerId !== resizeStart?.pointerId) return;
-      const delta = (event.clientX - resizeStart.x) / resizeStart.scale;
-      setSidebarWidth(Math.round(resizeStart.width + delta));
+      const rawWidth = Math.round(resizeStart.width + (event.clientX - resizeStart.x) / resizeStart.scale);
+      if (rawWidth < 115) {
+        draggedToCollapse = true;
+      } else {
+        draggedToCollapse = false;
+        setSidebarWidth(rawWidth);
+      }
     };
     const finishSidebarResize = event => {
       if (event.pointerId !== resizeStart?.pointerId) return;
@@ -2070,7 +2864,18 @@
       resizeStart = null;
       sidebarResizeHandle.classList.remove('is-dragging');
       document.documentElement.removeAttribute('data-arcflow-sidebar-resizing');
-      void saveSidebarWidth();
+      if (draggedToCollapse) {
+        draggedToCollapse = false;
+        setSidebarWidth(248);
+        isSidebarPinned = false;
+        isSidebarHoverOpen = false;
+        settings.sidebarMode = 'auto';
+        chrome.storage.sync.set({ sidebarMode: 'auto', sidebarWidth: 248 }).catch(() => {});
+        updateSidebarVisibility();
+        showToast('Sidebar hidden (hover left edge or press ⌘S)', 'info');
+      } else {
+        void saveSidebarWidth();
+      }
     };
     window.addEventListener('pointermove', moveSidebarEdge, true);
     window.addEventListener('pointerup', finishSidebarResize, true);
@@ -2339,47 +3144,35 @@
 
     applyCommandBarStyles();
     try {
-      await chrome.storage.sync.set({
-        framePreset: nextPreset,
+      await chrome.runtime.sendMessage({
+        type: 'DIA_MANAGE_SPACES',
+        action: 'setTheme',
+        spaceId: activeSpaceId,
+        themePreset: nextPreset,
         frameColor: nextEntry.hex,
-        uiTheme: nextEntry.mode,
-        userChangedTheme: true
+        uiTheme: nextEntry.mode
       });
     } catch {
-      // Ignore storage error
+      try {
+        await chrome.storage.sync.set({
+          framePreset: nextPreset,
+          frameColor: nextEntry.hex,
+          uiTheme: nextEntry.mode,
+          userChangedTheme: true
+        });
+      } catch {
+        // Ignore storage error
+      }
     }
     showToast(`Theme: ${nextEntry.label}`);
   }
 
-  function showToast(message, kind = 'success') {
-    buildShadowDOM();
-    if (!toastEl || !toastTextEl) return;
-    toastTextEl.textContent = message;
-    toastEl.dataset.kind = kind;
-    const badge = toastEl.querySelector('.dia-toast-badge');
-    if (badge) badge.innerHTML = kind === 'error' ? ICONLY.close : kind === 'info'
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 10v6M12 7h.01"/></svg>'
-      : ICONLY.check;
-    toastEl.classList.add('is-visible');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove('is-visible');
-    }, 2200);
-  }
-
-  const collapsedFolders = new Set();
-  let editingFolderGroupId = null;
-
-  async function copyPageUrl(format = 'url', triggerBtn = null) {
-    const url = window.location.href;
-    const title = document.title || url;
-    const textToCopy = format === 'markdown' ? `[${title}](${url})` : url;
-
+  async function copyTextToClipboard(text) {
     try {
-      await navigator.clipboard.writeText(textToCopy);
+      await navigator.clipboard.writeText(text);
     } catch {
       const ta = document.createElement('textarea');
-      ta.value = textToCopy;
+      ta.value = text;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
@@ -2387,6 +3180,499 @@
       document.execCommand('copy');
       ta.remove();
     }
+  }
+
+  function showToast(message, kind = 'success', action = null) {
+    buildShadowDOM();
+    if (!toastEl || !toastTextEl) return;
+    toastTextEl.textContent = message;
+    toastEl.dataset.kind = kind;
+    toastEl.querySelector('.dia-toast-undo')?.remove();
+    toastEl.classList.toggle('has-action', Boolean(action));
+    if (action && action.label && typeof action.onClick === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dia-toast-undo';
+      btn.textContent = action.label;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toastEl.classList.remove('is-visible', 'has-action');
+        btn.remove();
+        action.onClick();
+      });
+      toastEl.appendChild(btn);
+    }
+    const badge = toastEl.querySelector('.dia-toast-badge');
+    if (badge) badge.innerHTML = kind === 'error' ? ICONLY.close : kind === 'info'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 10v6M12 7h.01"/></svg>'
+      : ICONLY.check;
+    toastEl.classList.add('is-visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('is-visible', 'has-action');
+      toastEl.querySelector('.dia-toast-undo')?.remove();
+    }, action ? 5000 : 2200);
+  }
+
+  function closeContextMenu() {
+    if (!contextMenuEl) return;
+    contextMenuEl.classList.remove('is-open');
+    contextMenuEl.replaceChildren();
+  }
+
+  function openContextMenu(clientX, clientY, items) {
+    buildShadowDOM();
+    if (!contextMenuEl) return;
+    closeContextMenu();
+    for (const item of items) {
+      if (item.type === 'sep') {
+        const sep = document.createElement('div');
+        sep.className = 'dia-ctx-sep';
+        contextMenuEl.appendChild(sep);
+        continue;
+      }
+      if (item.type === 'label') {
+        const lbl = document.createElement('div');
+        lbl.className = 'dia-ctx-label';
+        lbl.textContent = item.label;
+        contextMenuEl.appendChild(lbl);
+        continue;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `dia-ctx-item${item.danger ? ' is-danger' : ''}`;
+      const textSpan = document.createElement('span');
+      textSpan.textContent = item.label;
+      btn.appendChild(textSpan);
+      if (item.shortcut) {
+        const sc = document.createElement('span');
+        sc.style.opacity = '0.55';
+        sc.style.fontSize = '10.5px';
+        sc.textContent = item.shortcut;
+        btn.appendChild(sc);
+      }
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeContextMenu();
+        item.onClick?.();
+      });
+      contextMenuEl.appendChild(btn);
+    }
+    contextMenuEl.classList.add('is-open');
+    const rect = contextMenuEl.getBoundingClientRect();
+    const left = Math.max(8, Math.min(clientX, window.innerWidth - rect.width - 8));
+    const top = Math.max(8, Math.min(clientY, window.innerHeight - rect.height - 8));
+    contextMenuEl.style.left = `${left}px`;
+    contextMenuEl.style.top = `${top}px`;
+    const dismiss = (ev) => {
+      if (ev.type === 'keydown' && ev.key !== 'Escape') return;
+      if (ev.type === 'pointerdown' && contextMenuEl && ev.composedPath().includes(contextMenuEl)) return;
+      closeContextMenu();
+      document.removeEventListener('pointerdown', dismiss, true);
+      document.removeEventListener('keydown', dismiss, true);
+    };
+    setTimeout(() => {
+      document.addEventListener('pointerdown', dismiss, true);
+      document.addEventListener('keydown', dismiss, true);
+    }, 0);
+  }
+
+  function openFolderPreview(anchorEl, bucket) {
+    if (!folderPreviewEl || !anchorEl) return;
+    if (folderPreviewHideTimer) clearTimeout(folderPreviewHideTimer);
+    folderPreviewEl.replaceChildren();
+    const allTabsInFolder = [];
+    const collect = (b) => {
+      for (const t of b.tabs) allTabsInFolder.push(t);
+      for (const c of (b.children || [])) collect(c);
+    };
+    collect(bucket);
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.placeholder = `Search "${bucket.title}"…`;
+    const listEl = document.createElement('div');
+    listEl.className = 'dia-folder-preview-list';
+    const renderItems = (q = '') => {
+      listEl.replaceChildren();
+      const term = q.trim().toLowerCase();
+      const matches = term
+        ? allTabsInFolder.filter((t) => (t.title || '').toLowerCase().includes(term) || (t.url || '').toLowerCase().includes(term))
+        : allTabsInFolder;
+      if (!matches.length) {
+        const empty = document.createElement('div');
+        empty.className = 'dia-ctx-label';
+        empty.textContent = 'No matching tabs';
+        listEl.appendChild(empty);
+        return;
+      }
+      for (const t of matches) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dia-ctx-item dia-folder-preview-item';
+        const favWrap = document.createElement('span');
+        favWrap.className = 'dia-folder-preview-fav';
+        if (t.favIconUrl && /^https?:\/\//i.test(t.favIconUrl)) {
+          const img = document.createElement('img');
+          img.src = t.favIconUrl;
+          img.alt = '';
+          img.onerror = () => { favWrap.innerHTML = ICONLY.globe; };
+          favWrap.appendChild(img);
+        } else {
+          favWrap.innerHTML = ICONLY.globe;
+        }
+        const span = document.createElement('span');
+        span.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+        span.textContent = t.title || formatCleanHost(t.url);
+        btn.append(favWrap, span);
+        btn.addEventListener('click', async () => {
+          folderPreviewEl.classList.remove('is-open');
+          await chrome.runtime.sendMessage({ type: 'DIA_SWITCH_TAB', tabId: t.id, windowId: t.windowId });
+        });
+        listEl.appendChild(btn);
+      }
+    };
+    searchInput.addEventListener('input', () => renderItems(searchInput.value));
+    searchInput.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') folderPreviewEl.classList.remove('is-open');
+      if (e.key === 'Enter') {
+        const first = listEl.querySelector('button');
+        first?.click();
+      }
+    });
+    renderItems('');
+    folderPreviewEl.append(searchInput, listEl);
+    folderPreviewEl.classList.add('is-open');
+    const aRect = anchorEl.getBoundingClientRect();
+    const pRect = folderPreviewEl.getBoundingClientRect();
+    const left = Math.min(aRect.right + 8, window.innerWidth - pRect.width - 8);
+    const top = Math.max(8, Math.min(aRect.top, window.innerHeight - pRect.height - 8));
+    folderPreviewEl.style.left = `${left}px`;
+    folderPreviewEl.style.top = `${top}px`;
+    requestAnimationFrame(() => searchInput.focus());
+  }
+
+  async function togglePinnedSectionCollapsed() {
+    settings.pinnedSectionCollapsed = !settings.pinnedSectionCollapsed;
+    chrome.storage.sync.set({ pinnedSectionCollapsed: settings.pinnedSectionCollapsed }).catch(() => {});
+    applyPinnedCollapseUI();
+  }
+
+  function applyPinnedCollapseUI() {
+    const collapsed = Boolean(settings.pinnedSectionCollapsed);
+    sidebarPinnedTabsEl?.classList.toggle('is-collapsed', collapsed);
+    sidebarFoldersListEl?.classList.toggle('is-collapsed', collapsed);
+    sidebarPinnedCollapseBtnEl?.classList.toggle('is-collapsed', collapsed);
+    sbSectionLabelEl?.classList.toggle('is-pinned-collapsed', collapsed);
+  }
+
+  async function promptCreateSpace() {
+    const name = window.prompt('New Space name:', `Space ${spaces.length + 1}`);
+    if (!name || !name.trim()) return;
+    const res = await chrome.runtime.sendMessage({
+      type: 'DIA_MANAGE_SPACES',
+      action: 'create',
+      name: name.trim(),
+      themePreset: settings.framePreset || 'arc-lavender',
+      frameColor: settings.frameColor || '#ebecf7',
+      uiTheme: settings.uiTheme || 'light'
+    });
+    if (res?.ok) {
+      await refreshSidebarTabs();
+      showToast(`Created Space "${name.trim()}"`);
+    }
+  }
+
+  async function clearTodayTabs(customTabIds = null, reason = 'clear') {
+    try {
+      const res = await chrome.runtime.sendMessage({
+        type: 'DIA_CLEAR_TODAY_TABS',
+        spaceId: activeSpaceId,
+        tabIds: customTabIds,
+        reason
+      });
+      if (!res?.ok) throw new Error(res?.error || 'Failed');
+      if (!res.count) {
+        showToast('No unpinned tabs to clear', 'info');
+        return;
+      }
+      selectedTabIds.clear();
+      lastUndoBatch = res.archived || [];
+      await refreshSidebarTabs();
+      showToast(
+        `Archived ${res.count} tab${res.count === 1 ? '' : 's'}`,
+        'success',
+        lastUndoBatch.length ? { label: 'Undo', onClick: () => undoLastArchive() } : null
+      );
+    } catch {
+      showToast('Could not clear tabs', 'error');
+    }
+  }
+
+  async function undoLastArchive() {
+    if (!lastUndoBatch?.length) return;
+    const batch = lastUndoBatch;
+    lastUndoBatch = null;
+    try {
+      const res = await chrome.runtime.sendMessage({ type: 'DIA_UNDO_ARCHIVE', items: batch });
+      if (res?.ok) {
+        await refreshSidebarTabs();
+        showToast(`Restored ${batch.length} tab${batch.length === 1 ? '' : 's'}`);
+      }
+    } catch {
+      showToast('Could not undo archive', 'error');
+    }
+  }
+
+  const SPACE_SHAPE_ORDER = ['circle', 'square', 'triangle', 'diamond', 'hexagon', 'star'];
+  const SPACE_SHAPE_SVGS = {
+    circle: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="5"/></svg>',
+    square: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="2"/></svg>',
+    triangle: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 2.6 13.6 12.6a.6.6 0 0 1-.52.9H2.92a.6.6 0 0 1-.52-.9L8 2.6Z"/></svg>',
+    diamond: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 2.2 13.8 8 8 13.8 2.2 8 8 2.2Z"/></svg>',
+    hexagon: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 2.1 13.1 5.05v5.9L8 13.9 2.9 10.95v-5.9L8 2.1Z"/></svg>',
+    star: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 2.2 9.75 5.75 13.65 6.3 10.8 9.05 11.5 12.95 8 11.1 4.5 12.95 5.2 9.05 2.35 6.3 6.25 5.75 8 2.2Z"/></svg>'
+  };
+
+  function getSpaceIconMarkup(sp, index) {
+    const raw = sp?.icon;
+    if (raw && SPACE_SHAPE_SVGS[raw]) return { html: SPACE_SHAPE_SVGS[raw] };
+    if (!raw || raw === '✦' || raw === '◉') {
+      const shape = SPACE_SHAPE_ORDER[index % SPACE_SHAPE_ORDER.length];
+      return { html: SPACE_SHAPE_SVGS[shape] };
+    }
+    return { text: raw };
+  }
+
+  function renderSpacesBar() {
+    if (!sidebarSpacesBarEl) return;
+    sidebarSpacesBarEl.replaceChildren();
+    spaces.forEach((sp, index) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `dia-sb-space-dot${sp.id === activeSpaceId ? ' is-active' : ''}`;
+      btn.title = `${sp.name} (Right-click to change shape)`;
+      const iconSpec = getSpaceIconMarkup(sp, index);
+      if (iconSpec.html) btn.innerHTML = iconSpec.html;
+      else btn.textContent = iconSpec.text;
+      btn.addEventListener('click', async () => {
+        if (sp.id === activeSpaceId) return;
+        await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'switch', spaceId: sp.id });
+        selectedTabIds.clear();
+        await refreshSidebarTabs();
+      });
+      btn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const shapeLabels = [
+          ['circle', 'Circle'],
+          ['square', 'Square'],
+          ['triangle', 'Triangle'],
+          ['diamond', 'Diamond'],
+          ['hexagon', 'Hexagon'],
+          ['star', 'Star']
+        ];
+        const items = [
+          { type: 'label', label: `${sp.name} Shape` },
+          ...shapeLabels.map(([shapeKey, shapeName]) => ({
+            label: shapeName,
+            onClick: async () => {
+              await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'setIcon', spaceId: sp.id, icon: shapeKey });
+              await refreshSidebarTabs();
+            }
+          }))
+        ];
+        if (spaces.length > 1) {
+          items.push(
+            { type: 'sep' },
+            {
+              label: `Delete "${sp.name}"`,
+              danger: true,
+              onClick: async () => {
+                if (!window.confirm(`Delete Space "${sp.name}"?`)) return;
+                await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'delete', spaceId: sp.id });
+                await refreshSidebarTabs();
+              }
+            }
+          );
+        }
+        openContextMenu(e.clientX, e.clientY, items);
+      });
+      sidebarSpacesBarEl.appendChild(btn);
+    });
+    const addSpaceBtn = document.createElement('button');
+    addSpaceBtn.type = 'button';
+    addSpaceBtn.className = 'dia-sb-space-dot';
+    addSpaceBtn.title = 'New Space';
+    addSpaceBtn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>';
+    addSpaceBtn.addEventListener('click', () => promptCreateSpace());
+    sidebarSpacesBarEl.appendChild(addSpaceBtn);
+  }
+
+  function renderAudioTray() {
+    if (!sidebarAudioTrayEl) return;
+    const audibleTabs = openTabs.filter((t) => t.audible);
+    sidebarAudioTrayEl.replaceChildren();
+    if (!audibleTabs.length) {
+      sidebarAudioTrayEl.classList.remove('is-visible');
+      return;
+    }
+    sidebarAudioTrayEl.classList.add('is-visible');
+    for (const tab of audibleTabs.slice(0, 3)) {
+      const row = document.createElement('div');
+      row.className = 'dia-sb-audio-row';
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'dia-sb-audio-title-wrap';
+      titleWrap.title = `Jump to audio tab: ${tab.title}`;
+      const titleSpan = document.createElement('span');
+      titleSpan.className = `dia-sb-audio-title${(tab.title || '').length > 24 ? ' is-marquee' : ''}`;
+      titleSpan.textContent = tab.title || formatCleanHost(tab.url);
+      titleWrap.appendChild(titleSpan);
+      titleWrap.addEventListener('click', () => {
+        chrome.runtime.sendMessage({ type: 'DIA_SWITCH_TAB', tabId: tab.id, windowId: tab.windowId }).catch(() => {});
+      });
+
+      const muteBtn = document.createElement('button');
+      muteBtn.type = 'button';
+      muteBtn.className = 'dia-sb-tab-audio-btn';
+      muteBtn.title = tab.muted ? 'Unmute Tab' : 'Mute Tab';
+      muteBtn.innerHTML = tab.muted ? ICONLY.volumeOff : ICONLY.volume;
+      muteBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await chrome.runtime.sendMessage({ type: 'DIA_TOGGLE_MUTE_TAB', tabId: tab.id });
+        await refreshSidebarTabs();
+      });
+
+      row.append(titleWrap, muteBtn);
+      sidebarAudioTrayEl.appendChild(row);
+    }
+  }
+
+  function renderDownloadProgress() {
+    if (!sidebarDlProgressEl) return;
+    sidebarDlProgressEl.replaceChildren();
+    if (!activeDownloads.length) {
+      sidebarDlProgressEl.classList.remove('is-visible');
+      return;
+    }
+    sidebarDlProgressEl.classList.add('is-visible');
+    for (const dl of activeDownloads.slice(0, 2)) {
+      const pct = dl.totalBytes > 0 ? Math.min(100, Math.round((dl.bytesReceived / dl.totalBytes) * 100)) : 25;
+      const row = document.createElement('div');
+      row.className = 'dia-sb-dl-row';
+      const name = document.createElement('span');
+      name.className = 'dia-sb-dl-name';
+      name.textContent = `${dl.filename.split(/[\\/]/).pop() || 'Downloading'} · ${pct}%`;
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'dia-sb-bulk-btn';
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.addEventListener('click', async () => {
+        await chrome.runtime.sendMessage({ type: 'DIA_CANCEL_DOWNLOAD', id: dl.id });
+        await refreshSidebarTabs();
+        showToast('Download cancelled', 'info');
+      });
+      row.append(name, cancelBtn);
+      const track = document.createElement('div');
+      track.className = 'dia-sb-dl-bar-track';
+      const fill = document.createElement('div');
+      fill.className = 'dia-sb-dl-bar-fill';
+      fill.style.width = `${pct}%`;
+      track.appendChild(fill);
+      sidebarDlProgressEl.append(row, track);
+    }
+  }
+
+  function updateActiveTabOverflowIndicator() {
+    if (!sidebarScrollAreaEl || !sidebarOverflowPillEl) return;
+    const activeEl = sidebarScrollAreaEl.querySelector('.dia-sb-tab.is-active');
+    if (!activeEl) {
+      sidebarOverflowPillEl.classList.remove('is-visible');
+      return;
+    }
+    const cRect = sidebarScrollAreaEl.getBoundingClientRect();
+    const aRect = activeEl.getBoundingClientRect();
+    const outOfView = aRect.bottom < cRect.top + 8 || aRect.top > cRect.bottom - 8;
+    sidebarOverflowPillEl.classList.toggle('is-visible', outOfView);
+    if (outOfView) {
+      sidebarOverflowPillEl.textContent = aRect.top < cRect.top ? '↑ Active Tab' : '↓ Active Tab';
+    }
+  }
+
+  function renderBulkSelectionBar() {
+    if (!sidebarBulkBarEl) return;
+    const validIds = Array.from(selectedTabIds).filter((id) => openTabs.some((t) => t.id === id));
+    if (validIds.length < 2) {
+      sidebarBulkBarEl.classList.remove('is-visible');
+      sidebarBulkBarEl.replaceChildren();
+      return;
+    }
+    sidebarBulkBarEl.classList.add('is-visible');
+    sidebarBulkBarEl.replaceChildren();
+    const countLabel = document.createElement('span');
+    countLabel.textContent = `${validIds.length} selected`;
+    const actions = document.createElement('div');
+    actions.className = 'dia-sb-bulk-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'dia-sb-bulk-btn';
+    copyBtn.title = 'Supercopy all selected URLs';
+    copyBtn.textContent = 'Copy';
+    copyBtn.addEventListener('click', async () => {
+      const urls = validIds
+        .map((id) => openTabs.find((t) => t.id === id)?.url)
+        .filter(Boolean)
+        .map(cleanUrlForSupercopy);
+      await copyTextToClipboard(urls.join('\n'));
+      showToast(`Copied ${urls.length} URLs`);
+      selectedTabIds.clear();
+      renderSidebarTabs();
+    });
+
+    const folderBtn = document.createElement('button');
+    folderBtn.type = 'button';
+    folderBtn.className = 'dia-sb-bulk-btn';
+    folderBtn.title = 'Group selected tabs into a New Folder';
+    folderBtn.textContent = 'Folder';
+    folderBtn.addEventListener('click', async () => {
+      const title = window.prompt('New folder name:', 'Collection');
+      if (!title || !title.trim()) return;
+      await chrome.runtime.sendMessage({ type: 'DIA_CREATE_FOLDER', tabIds: validIds, title: title.trim(), spaceId: activeSpaceId });
+      selectedTabIds.clear();
+      await refreshSidebarTabs();
+      showToast(`Grouped ${validIds.length} tabs`);
+    });
+
+    const archiveBtn = document.createElement('button');
+    archiveBtn.type = 'button';
+    archiveBtn.className = 'dia-sb-bulk-btn';
+    archiveBtn.title = 'Archive selected tabs';
+    archiveBtn.textContent = 'Archive';
+    archiveBtn.addEventListener('click', () => clearTodayTabs(validIds, 'multi-select'));
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'dia-sb-bulk-btn';
+    cancelBtn.textContent = '×';
+    cancelBtn.addEventListener('click', () => {
+      selectedTabIds.clear();
+      renderSidebarTabs();
+    });
+
+    actions.append(copyBtn, folderBtn, archiveBtn, cancelBtn);
+    sidebarBulkBarEl.append(countLabel, actions);
+  }
+
+  const collapsedFolders = new Set();
+  let editingFolderGroupId = null;
+
+  async function copyPageUrl(format = 'url', triggerBtn = null) {
+    const url = cleanUrlForSupercopy(window.location.href);
+    const title = document.title || url;
+    const textToCopy = format === 'markdown' ? `[${title}](${url})` : url;
+    await copyTextToClipboard(textToCopy);
 
     // Pointer 6: Change copy button state to "Copied" with tick icon on click
     if (triggerBtn) {
@@ -2558,12 +3844,15 @@
 
   async function toggleSidebarPinned() {
     buildShadowDOM();
-    isSidebarPinned = !isSidebarPinned;
+    const currentlyPinned = isSidebarPinned || settings.sidebarMode === 'pinned';
+    isSidebarPinned = !currentlyPinned;
     if (!isSidebarPinned) {
       isSidebarHoverOpen = false;
     }
     const nextMode = isSidebarPinned ? 'pinned' : 'always';
     settings.sidebarMode = nextMode;
+    updateSidebarVisibility();
+    showToast(isSidebarPinned ? 'Pinned Vertical Sidebar (⌘S)' : 'Sidebar Collapsed (⌘S)');
     try {
       await chrome.storage.sync.set({ sidebarMode: nextMode });
     } catch {
@@ -2572,76 +3861,155 @@
     if (isSidebarPinned) {
       await refreshSidebarTabs();
     }
-    updateSidebarVisibility();
-    showToast(isSidebarPinned ? 'Pinned Vertical Sidebar (⌘S)' : 'Sidebar Collapsed (⌘S)');
+  }
+
+  function applySidebarPayload(res) {
+    if (!res) return;
+    if (Array.isArray(res.tabs)) openTabs = res.tabs;
+    if (res.activeTabId) activeTabId = res.activeTabId;
+    if (Array.isArray(res.spaces) && res.spaces.length) spaces = res.spaces;
+    if (res.activeSpaceId) activeSpaceId = res.activeSpaceId;
+    if (Array.isArray(res.favorites)) favorites = res.favorites;
+    if (typeof res.archiveCount === 'number') archiveCount = res.archiveCount;
+    if (Array.isArray(res.activeDownloads)) activeDownloads = res.activeDownloads;
+    const curSpace = spaces.find((s) => s.id === activeSpaceId) || spaces[0];
+    if (curSpace?.name) setWorkspaceName(curSpace.name);
+    renderSidebarTabs();
   }
 
   async function refreshSidebarTabs() {
     try {
-      const res = await chrome.runtime.sendMessage({ type: 'DIA_GET_OPEN_TABS' });
+      const res = await chrome.runtime.sendMessage({ type: 'DIA_GET_SIDEBAR_STATE' });
       if (res && Array.isArray(res.tabs)) {
-        openTabs = res.tabs;
-        if (res.activeTabId) activeTabId = res.activeTabId;
-        renderSidebarTabs();
+        applySidebarPayload(res);
       }
     } catch {
       // Service worker waking up
     }
   }
 
+  let lastFocusedActiveTabId = null;
+
   function renderSidebarTabs() {
     if (!sidebarTabsListEl || !sidebarPinnedGridEl) return;
     if (editingFolderGroupId !== null) return;
+    const prevScrollTop = sidebarScrollAreaEl ? sidebarScrollAreaEl.scrollTop : 0;
     sidebarPinnedGridEl.innerHTML = '';
+    if (sidebarPinnedTabsEl) sidebarPinnedTabsEl.innerHTML = '';
     if (sidebarFoldersListEl) sidebarFoldersListEl.innerHTML = '';
     sidebarTabsListEl.innerHTML = '';
 
     if (sidebarUrlLabelEl) {
       sidebarUrlLabelEl.textContent = formatCleanHost(window.location.href);
     }
-    if (topHoverUrlEl) {
-      if (topHoverUrlTextEl) topHoverUrlTextEl.textContent = formatCleanHost(window.location.href);
+    if (topHoverUrlEl && topHoverUrlTextEl) {
+      topHoverUrlTextEl.textContent = formatCleanHost(window.location.href);
     }
     if (sidebarTabCountEl) {
       sidebarTabCountEl.textContent = `${openTabs.length} tab${openTabs.length === 1 ? '' : 's'}`;
     }
 
-    const pinnedTabs = openTabs.filter((t) => t.pinned);
-    const unpinnedTabs = openTabs.filter((t) => !t.pinned);
+    // Inline URL bar loading progress
+    const currentActiveTab = openTabs.find((t) => (activeTabId ? t.id === activeTabId : Boolean(t.active)));
+    if (sidebarUrlProgressEl) {
+      sidebarUrlProgressEl.classList.toggle('is-loading', currentActiveTab?.status === 'loading');
+    }
 
-    for (const tab of pinnedTabs.slice(0, 12)) {
+    // 1. Global Favorites 3-Column Grid (persistent across all Spaces, up to 12)
+    sidebarPinnedGridEl.style.display = favorites.length ? '' : 'none';
+    for (const favItem of favorites.slice(0, 12)) {
       const tile = document.createElement('div');
-      const isCurrent = activeTabId ? tab.id === activeTabId : Boolean(tab.active);
+      const matchingTab = openTabs.find((t) => t.url === favItem.url || (t.url && t.url.startsWith(favItem.url.replace(/\/$/, ''))));
+      const isCurrent = matchingTab && (activeTabId ? matchingTab.id === activeTabId : Boolean(matchingTab.active));
       tile.className = `dia-sb-pin-tile${isCurrent ? ' is-active' : ''}`;
-      tile.title = tab.title || tab.url;
+      tile.title = `${favItem.title || favItem.url} (Right-click for options)`;
 
-      if (tab.favIconUrl && /^https?:\/\//i.test(tab.favIconUrl)) {
+      if (favItem.customIcon) {
+        const em = document.createElement('span');
+        em.className = 'dia-sb-pin-emoji';
+        em.textContent = favItem.customIcon;
+        tile.appendChild(em);
+      } else if (favItem.favIconUrl && /^https?:\/\//i.test(favItem.favIconUrl)) {
         const img = document.createElement('img');
-        img.src = tab.favIconUrl;
+        img.src = favItem.favIconUrl;
         img.alt = '';
-        img.onerror = () => {
-          tile.innerHTML = ICONLY.globe;
-        };
+        img.onerror = () => { tile.innerHTML = ICONLY.globe; };
         tile.appendChild(img);
       } else {
         tile.innerHTML = ICONLY.globe;
       }
 
+      if (matchingTab?.audible) {
+        const dot = document.createElement('span');
+        dot.className = 'dia-sb-pin-audio-dot';
+        dot.title = 'Playing audio';
+        tile.appendChild(dot);
+      }
+
       tile.addEventListener('click', async () => {
-        await chrome.runtime.sendMessage({
-          type: 'DIA_SWITCH_TAB',
-          tabId: tab.id,
-          windowId: tab.windowId
-        });
+        await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_FAVORITES', action: 'open', id: favItem.id });
+      });
+      tile.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openContextMenu(e.clientX, e.clientY, [
+          { label: 'Copy Clean URL', onClick: async () => { await copyTextToClipboard(cleanUrlForSupercopy(favItem.url)); showToast('Copied URL'); } },
+          { label: 'Change Icon…', onClick: async () => {
+            const icon = window.prompt('Enter an emoji/icon (leave blank for site favicon):', favItem.customIcon || '');
+            if (icon === null) return;
+            await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_FAVORITES', action: 'setIcon', id: favItem.id, icon: icon.trim() });
+            await refreshSidebarTabs();
+          }},
+          { type: 'sep' },
+          { label: 'Remove from Favorites', danger: true, onClick: async () => {
+            await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_FAVORITES', action: 'remove', id: favItem.id });
+            await refreshSidebarTabs();
+            showToast('Removed from Favorites', 'info');
+          }}
+        ]);
       });
 
       sidebarPinnedGridEl.appendChild(tile);
     }
 
-    function createTabRowElement(tab) {
+    // Filter tabs to active Space (if only 1 Space exists, show all tabs)
+    const multiSpace = spaces.length > 1;
+    const spaceTabs = multiSpace
+      ? openTabs.filter((t) => !t.spaceId || t.spaceId === activeSpaceId || (activeSpaceId === spaces[0]?.id && !spaces.some((s) => s.id === t.spaceId)))
+      : openTabs;
+
+    const pinnedTabs = spaceTabs.filter((t) => t.pinned);
+    const unpinnedTabs = spaceTabs.filter((t) => !t.pinned);
+
+    // Group unpinned tabs into Smart Folders vs loose Today tabs
+    const folderBuckets = new Map();
+    const looseTabs = [];
+    for (const tab of unpinnedTabs) {
+      if (tab.groupTitle) {
+        const folderKey = tab.groupId >= 0 ? `group-${tab.groupId}` : `name-${tab.groupTitle}`;
+        if (!folderBuckets.has(folderKey)) {
+          folderBuckets.set(folderKey, {
+            title: tab.groupTitle,
+            color: tab.groupColor,
+            icon: tab.folderIcon || '',
+            groupId: tab.groupId ?? -1,
+            windowId: tab.windowId,
+            tabs: []
+          });
+        }
+        folderBuckets.get(folderKey).tabs.push(tab);
+      } else {
+        looseTabs.push(tab);
+      }
+    }
+
+    const visibleOrderIds = [...pinnedTabs.map((t) => t.id), ...looseTabs.map((t) => t.id)];
+
+    function createTabRowElement(tab, listContext = 'today') {
       const row = document.createElement('div');
       const isCurrent = activeTabId ? tab.id === activeTabId : Boolean(tab.active);
-      row.className = `dia-sb-tab${isCurrent ? ' is-active' : ''}`;
+      const isSelected = selectedTabIds.has(tab.id);
+      row.className = `dia-sb-tab${isCurrent ? ' is-active' : ''}${isSelected ? ' is-selected' : ''}`;
       row.title = `${tab.title}\n${tab.url}`;
       row.draggable = true;
       row.addEventListener('dragstart', (event) => {
@@ -2668,14 +4036,25 @@
       });
 
       const fav = document.createElement('div');
-      fav.className = 'dia-sb-tab-fav';
+      const canResetPinned = Boolean(tab.pinned && tab.pinnedOriginUrl && tab.pinnedOriginUrl !== tab.url);
+      fav.className = `dia-sb-tab-fav${canResetPinned ? ' is-resettable' : ''}`;
+      if (canResetPinned) {
+        fav.title = 'Click to reset Pinned Tab to original URL (⌘-click to keep current URL in a new tab)';
+        fav.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await chrome.runtime.sendMessage({
+            type: 'DIA_RESET_PINNED_TAB',
+            tabId: tab.id,
+            keepCurrentInNewTab: e.metaKey || e.ctrlKey
+          });
+          showToast(e.metaKey || e.ctrlKey ? 'Reset Pinned Tab & kept page in new tab' : 'Reset Pinned Tab');
+        });
+      }
       if (tab.favIconUrl && /^https?:\/\//i.test(tab.favIconUrl)) {
         const img = document.createElement('img');
         img.src = tab.favIconUrl;
         img.alt = '';
-        img.onerror = () => {
-          fav.innerHTML = ICONLY.globe;
-        };
+        img.onerror = () => { fav.innerHTML = ICONLY.globe; };
         fav.appendChild(img);
       } else {
         fav.innerHTML = ICONLY.globe;
@@ -2685,16 +4064,64 @@
       titleSpan.className = 'dia-sb-tab-title';
       titleSpan.textContent = tab.title || tab.url || 'Untitled';
 
+      row.appendChild(fav);
+      row.appendChild(titleSpan);
+
+      // Inline Audio / Mute indicator button on audible or muted tabs
+      if (tab.audible || tab.muted) {
+        const audioBtn = document.createElement('button');
+        audioBtn.type = 'button';
+        audioBtn.className = 'dia-sb-tab-audio-btn';
+        audioBtn.title = tab.muted ? 'Unmute Tab' : 'Mute Tab';
+        audioBtn.innerHTML = tab.muted ? ICONLY.volumeOff : ICONLY.volume;
+        audioBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await chrome.runtime.sendMessage({ type: 'DIA_TOGGLE_MUTE_TAB', tabId: tab.id });
+          await refreshSidebarTabs();
+        });
+        row.appendChild(audioBtn);
+      }
+
       const closeBtn = document.createElement('button');
       closeBtn.className = 'dia-sb-tab-close';
-      closeBtn.title = 'Close Tab';
+      closeBtn.title = tab.pinned ? 'Unpin Tab' : 'Close Tab';
       closeBtn.innerHTML = ICONLY.close;
-      closeBtn.addEventListener('click', (e) => {
+      closeBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        closeTabFromList(tab.id);
+        if (tab.pinned) {
+          await chrome.runtime.sendMessage({ type: 'DIA_TOGGLE_PIN_TAB', tabId: tab.id });
+          await refreshSidebarTabs();
+        } else {
+          closeTabFromList(tab.id);
+        }
       });
 
-      row.addEventListener('click', async () => {
+      row.addEventListener('click', async (e) => {
+        // Multi-select via ⌘-click or ⇧-click
+        if (e.metaKey || e.ctrlKey) {
+          e.preventDefault();
+          if (selectedTabIds.has(tab.id)) selectedTabIds.delete(tab.id);
+          else selectedTabIds.add(tab.id);
+          lastClickedTabId = tab.id;
+          renderSidebarTabs();
+          return;
+        }
+        if (e.shiftKey && lastClickedTabId !== null) {
+          e.preventDefault();
+          const a = visibleOrderIds.indexOf(lastClickedTabId);
+          const b = visibleOrderIds.indexOf(tab.id);
+          if (a >= 0 && b >= 0) {
+            const [lo, hi] = a < b ? [a, b] : [b, a];
+            for (let i = lo; i <= hi; i++) selectedTabIds.add(visibleOrderIds[i]);
+            renderSidebarTabs();
+            return;
+          }
+        }
+        if (selectedTabIds.size > 0) {
+          selectedTabIds.clear();
+          renderBulkSelectionBar();
+        }
+        lastClickedTabId = tab.id;
         await chrome.runtime.sendMessage({
           type: 'DIA_SWITCH_TAB',
           tabId: tab.id,
@@ -2702,30 +4129,107 @@
         });
       });
 
-      row.appendChild(fav);
-      row.appendChild(titleSpan);
+      // Right-click Context Menu for Tab
+      row.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const menuItems = [
+          { label: tab.pinned ? 'Unpin Tab' : 'Pin Tab', onClick: async () => {
+            await chrome.runtime.sendMessage({ type: 'DIA_TOGGLE_PIN_TAB', tabId: tab.id });
+            await refreshSidebarTabs();
+          }},
+          { label: 'Add to Favorites', onClick: async () => {
+            const res = await chrome.runtime.sendMessage({
+              type: 'DIA_MANAGE_FAVORITES',
+              action: 'add',
+              url: tab.url,
+              title: tab.title,
+              favIconUrl: tab.favIconUrl
+            });
+            if (res?.ok) showToast(res.existed ? 'Already in Favorites' : 'Added to Favorites', res.existed ? 'info' : 'success');
+            else showToast(res?.error || 'Could not add Favorite', 'error');
+            await refreshSidebarTabs();
+          }}
+        ];
+        if (tab.pinned) {
+          if (canResetPinned) {
+            menuItems.push({ label: 'Reset to Pinned URL', onClick: async () => {
+              await chrome.runtime.sendMessage({ type: 'DIA_RESET_PINNED_TAB', tabId: tab.id });
+              showToast('Reset Pinned Tab');
+            }});
+          }
+          menuItems.push({ label: 'Edit Pinned URL…', onClick: async () => {
+            const nextUrl = window.prompt('Pinned URL:', tab.pinnedOriginUrl || tab.url);
+            if (!nextUrl || !nextUrl.trim()) return;
+            const res = await chrome.runtime.sendMessage({ type: 'DIA_EDIT_PINNED_URL', tabId: tab.id, url: nextUrl.trim() });
+            if (res?.ok) showToast('Updated Pinned URL');
+            else showToast('Enter a valid http(s) URL', 'error');
+          }});
+        }
+        menuItems.push(
+          { type: 'sep' },
+          { label: 'Rename Tab…', onClick: async () => {
+            const nextTitle = window.prompt('Custom tab title (leave blank to reset):', tab.customTitle || tab.title);
+            if (nextTitle === null) return;
+            await chrome.runtime.sendMessage({ type: 'DIA_RENAME_TAB', tabId: tab.id, title: nextTitle });
+            await refreshSidebarTabs();
+          }},
+          { label: 'Duplicate Tab', onClick: async () => {
+            await chrome.runtime.sendMessage({ type: 'DIA_DUPLICATE_TAB', tabId: tab.id });
+            showToast('Duplicated tab');
+          }},
+          { label: tab.muted ? 'Unmute Tab' : 'Mute Tab', onClick: async () => {
+            await chrome.runtime.sendMessage({ type: 'DIA_TOGGLE_MUTE_TAB', tabId: tab.id });
+            await refreshSidebarTabs();
+          }},
+          { label: 'Copy Clean URL', onClick: async () => {
+            await copyTextToClipboard(cleanUrlForSupercopy(tab.url));
+            showToast('Copied clean URL');
+          }},
+          { label: 'Copy URL as Markdown', onClick: async () => {
+            await copyTextToClipboard(`[${tab.title}](${cleanUrlForSupercopy(tab.url)})`);
+            showToast('Copied URL as Markdown');
+          }}
+        );
+        if (spaces.length > 1) {
+          menuItems.push({ type: 'sep' }, { type: 'label', label: 'Move to Space' });
+          for (const sp of spaces) {
+            if (sp.id === tab.spaceId) continue;
+            menuItems.push({
+              label: `${sp.icon || '✦'} ${sp.name}`,
+              onClick: async () => {
+                await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'moveTabs', spaceId: sp.id, tabIds: [tab.id] });
+                await refreshSidebarTabs();
+                showToast(`Moved to ${sp.name}`);
+              }
+            });
+          }
+        }
+        if (listContext === 'today') {
+          const idxInLoose = looseTabs.findIndex((t) => t.id === tab.id);
+          const belowIds = idxInLoose >= 0 ? looseTabs.slice(idxInLoose + 1).map((t) => t.id) : [];
+          if (belowIds.length) {
+            menuItems.push(
+              { type: 'sep' },
+              { label: `Archive Below (${belowIds.length})`, onClick: () => clearTodayTabs(belowIds, 'archive-below') }
+            );
+          }
+        }
+        menuItems.push(
+          { type: 'sep' },
+          { label: 'Close Tab', danger: true, onClick: () => closeTabFromList(tab.id) }
+        );
+        openContextMenu(e.clientX, e.clientY, menuItems);
+      });
+
       row.appendChild(closeBtn);
       return row;
     }
 
-    // Group unpinned tabs into Smart Folders when groupTitle is present
-    const folderBuckets = new Map();
-    const looseTabs = [];
-    for (const tab of unpinnedTabs) {
-      if (tab.groupTitle) {
-        const folderKey = tab.groupId >= 0 ? `group-${tab.groupId}` : `name-${tab.groupTitle}`;
-        if (!folderBuckets.has(folderKey)) {
-          folderBuckets.set(folderKey, {
-            title: tab.groupTitle,
-            color: tab.groupColor,
-            groupId: tab.groupId ?? -1,
-            windowId: tab.windowId,
-            tabs: []
-          });
-        }
-        folderBuckets.get(folderKey).tabs.push(tab);
-      } else {
-        looseTabs.push(tab);
+    // Render Space-specific Pinned Tabs above Folders
+    if (sidebarPinnedTabsEl) {
+      for (const tab of pinnedTabs) {
+        sidebarPinnedTabsEl.appendChild(createTabRowElement(tab, 'pinned'));
       }
     }
 
@@ -2741,6 +4245,12 @@
       const parent = folderBucketsById.get(bucket.parentGroupId);
       if (parent && parent.groupId !== bucket.groupId) parent.children.push(bucket);
       else folderRoots.push(bucket);
+    }
+
+    function collectFolderUrls(bucket) {
+      const urls = bucket.tabs.map((t) => cleanUrlForSupercopy(t.url)).filter(Boolean);
+      for (const child of (bucket.children || [])) urls.push(...collectFolderUrls(child));
+      return urls;
     }
 
     function renderFolder(bucket, target) {
@@ -2766,7 +4276,11 @@
       const folderIcon = document.createElement('span');
       folderIcon.className = 'dia-sb-folder-icon';
       folderIcon.style.color = GROUP_COLOR_HEX[bucket.color] || 'var(--accent)';
-      folderIcon.innerHTML = ICONLY.folderStack;
+      if (bucket.icon) {
+        folderIcon.innerHTML = `<span class="dia-sb-folder-emoji">${bucket.icon}</span>`;
+      } else {
+        folderIcon.innerHTML = ICONLY.folderStack;
+      }
 
       const label = document.createElement('span');
       label.className = 'dia-sb-folder-name';
@@ -2776,8 +4290,21 @@
       countSpan.className = 'dia-sb-folder-count';
       countSpan.textContent = String(bucket.tabs.length);
 
+      // Hover search magnifying glass -> Folder Preview & Search popover
+      const searchBtn = document.createElement('button');
+      searchBtn.type = 'button';
+      searchBtn.className = 'dia-sb-folder-search-btn';
+      searchBtn.title = 'Search tabs in this folder';
+      searchBtn.innerHTML = ICONLY.search;
+      searchBtn.addEventListener('mouseenter', () => openFolderPreview(groupHdr, bucket));
+      searchBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openFolderPreview(groupHdr, bucket);
+      });
+
       groupHdr.appendChild(folderIcon);
       groupHdr.appendChild(label);
+      groupHdr.appendChild(searchBtn);
       groupHdr.appendChild(countSpan);
 
       const chevron = document.createElement('span');
@@ -2787,10 +4314,11 @@
       groupHdr.appendChild(chevron);
 
       let labelToggleTimer;
+      let beginRename = null;
       if (bucket.groupId >= 0) {
-        const beginRename = (event) => {
-          event.preventDefault();
-          event.stopPropagation();
+        beginRename = (event) => {
+          event?.preventDefault?.();
+          event?.stopPropagation?.();
           clearTimeout(labelToggleTimer);
           if (editingFolderGroupId !== null) return;
           editingFolderGroupId = bucket.groupId;
@@ -2832,11 +4360,56 @@
           });
           input.addEventListener('blur', () => finish(true), { once: true });
         };
-        label.title = `${folderTitle} · Double-click to rename`;
+        label.title = `${folderTitle} · Double-click to rename · Right-click for options`;
         groupHdr.addEventListener('keydown', event => {
           if (event.key === 'F2') beginRename(event);
         });
         label.addEventListener('dblclick', beginRename);
+
+        // Folder Right-Click Context Menu
+        groupHdr.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openContextMenu(e.clientX, e.clientY, [
+            { label: 'Rename Folder', onClick: () => beginRename?.() },
+            { label: 'Change Folder Icon…', onClick: async () => {
+              const icon = window.prompt('Enter an emoji for this folder (blank for default):', bucket.icon || '');
+              if (icon === null) return;
+              await chrome.runtime.sendMessage({ type: 'DIA_SET_FOLDER_ICON', groupId: bucket.groupId, icon: icon.trim() });
+              await refreshSidebarTabs();
+            }},
+            { label: 'Duplicate Folder', onClick: async () => {
+              const res = await chrome.runtime.sendMessage({ type: 'DIA_DUPLICATE_FOLDER', groupId: bucket.groupId });
+              if (res?.ok) showToast(`Duplicated "${folderTitle}"`);
+              else showToast('Could not duplicate folder', 'error');
+            }},
+            { label: 'Copy All Links', onClick: async () => {
+              const urls = collectFolderUrls(bucket);
+              await copyTextToClipboard(urls.join('\n'));
+              showToast(`Copied ${urls.length} link${urls.length === 1 ? '' : 's'}`);
+            }},
+            { label: 'Paste URL as New Tab', onClick: async () => {
+              try {
+                const clip = (await navigator.clipboard.readText()).trim();
+                const targetUrl = looksLikeUrl(clip) ? normalizeDestination(clip) : '';
+                if (!targetUrl) { showToast('Clipboard does not contain a URL', 'info'); return; }
+                await chrome.runtime.sendMessage({ type: 'DIA_PASTE_URL_INTO_FOLDER', groupId: bucket.groupId, url: targetUrl });
+                showToast('Added URL to folder');
+              } catch {
+                showToast('Could not read clipboard', 'error');
+              }
+            }},
+            { type: 'sep' },
+            { label: 'Ungroup Folder', onClick: async () => {
+              await chrome.runtime.sendMessage({ type: 'DIA_DELETE_FOLDER', groupId: bucket.groupId, closeTabs: false });
+              showToast('Ungrouped folder', 'info');
+            }},
+            { label: 'Close Folder Tabs', danger: true, onClick: async () => {
+              await chrome.runtime.sendMessage({ type: 'DIA_DELETE_FOLDER', groupId: bucket.groupId, closeTabs: true });
+              showToast('Closed folder tabs', 'info');
+            }}
+          ]);
+        });
       }
 
       let folderBounce;
@@ -2909,7 +4482,7 @@
       itemsContainer.className = 'dia-sb-folder-items';
       itemsContainer.inert = isCollapsed;
       for (const tab of bucket.tabs) {
-        itemsContainer.appendChild(createTabRowElement(tab));
+        itemsContainer.appendChild(createTabRowElement(tab, 'folder'));
       }
       for (const child of bucket.children) renderFolder(child, itemsContainer);
 
@@ -2927,7 +4500,30 @@
     for (const bucket of folderRoots) renderFolder(bucket, sidebarFoldersListEl || sidebarTabsListEl);
 
     for (const tab of looseTabs) {
-      sidebarTabsListEl.appendChild(createTabRowElement(tab));
+      sidebarTabsListEl.appendChild(createTabRowElement(tab, 'today'));
+    }
+
+    applyPinnedCollapseUI();
+    renderSpacesBar();
+    renderAudioTray();
+    renderDownloadProgress();
+    renderBulkSelectionBar();
+    const currentActiveId = currentActiveTab?.id ?? activeTabId ?? null;
+    const activeChanged = currentActiveId !== null && currentActiveId !== lastFocusedActiveTabId;
+    if (sidebarScrollAreaEl) {
+      if (activeChanged) {
+        lastFocusedActiveTabId = currentActiveId;
+        requestAnimationFrame(() => {
+          const activeEl = sidebarScrollAreaEl?.querySelector('.dia-sb-tab.is-active');
+          if (activeEl) activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          updateActiveTabOverflowIndicator();
+        });
+      } else {
+        sidebarScrollAreaEl.scrollTop = prevScrollTop;
+        requestAnimationFrame(() => updateActiveTabOverflowIndicator());
+      }
+    } else {
+      requestAnimationFrame(() => updateActiveTabOverflowIndicator());
     }
   }
 
@@ -3031,6 +4627,55 @@
         subtitle: 'Pair with Shift+Cmd+F in Chrome to auto-hide the native top bar in Full Screen',
         badge: '⌃⌘F',
         iconSvg: ICONLY.maximize
+      },
+      {
+        kind: 'action-clear-today',
+        title: 'Clear Today Tabs to Archive',
+        subtitle: 'Archives all unpinned tabs in the current Space (skips audible tabs)',
+        badge: '⌘⇧K',
+        iconSvg: ICONLY.archive
+      },
+      {
+        kind: 'action-view-archive',
+        title: 'View Archived Tabs',
+        subtitle: 'Open the searchable Archive drawer in the sidebar',
+        badge: 'Archive',
+        iconSvg: ICONLY.archive
+      },
+      {
+        kind: 'action-toggle-pinned-section',
+        title: settings.pinnedSectionCollapsed ? 'Expand Pinned Section' : 'Collapse Pinned Section',
+        subtitle: 'Show or hide Pinned Tabs and Folders in the sidebar',
+        badge: 'Pinned',
+        iconSvg: ICONLY.pin
+      },
+      {
+        kind: 'action-new-space',
+        title: 'Create New Space',
+        subtitle: 'Add a new Space with its own theme, icon, and tab collection',
+        badge: 'Space',
+        iconSvg: ICONLY.plus
+      },
+      {
+        kind: 'action-add-favorite',
+        title: 'Add Current Page to Favorites',
+        subtitle: 'Pin this site to the global Favorites dock at the top of the sidebar',
+        badge: 'Favorite',
+        iconSvg: ICONLY.star
+      },
+      {
+        kind: 'action-duplicate-tab',
+        title: 'Duplicate Current Tab',
+        subtitle: 'Open a duplicate of this tab',
+        badge: 'Tab',
+        iconSvg: ICONLY.plus
+      },
+      {
+        kind: 'action-mute-tab',
+        title: 'Mute / Unmute Current Tab',
+        subtitle: 'Toggle audio mute for the active tab',
+        badge: 'Audio',
+        iconSvg: ICONLY.volumeOff
       }
     ];
   }
@@ -3255,6 +4900,32 @@
         await chrome.runtime.sendMessage({ type: 'DIA_REOPEN_CLOSED_TAB' });
       } else if (chosen.kind === 'action-fullscreen') {
         await chrome.runtime.sendMessage({ type: 'DIA_TOGGLE_FULLSCREEN' });
+      } else if (chosen.kind === 'action-clear-today') {
+        await clearTodayTabs();
+      } else if (chosen.kind === 'action-view-archive') {
+        isSidebarHoverOpen = true;
+        updateSidebarVisibility();
+        setArchiveVisible(true);
+      } else if (chosen.kind === 'action-toggle-pinned-section') {
+        await togglePinnedSectionCollapsed();
+      } else if (chosen.kind === 'action-new-space') {
+        await promptCreateSpace();
+      } else if (chosen.kind === 'action-add-favorite') {
+        const res = await chrome.runtime.sendMessage({
+          type: 'DIA_MANAGE_FAVORITES',
+          action: 'add',
+          url: window.location.href,
+          title: document.title
+        });
+        if (res?.ok) showToast(res.existed ? 'Already in Favorites' : 'Added to Favorites', res.existed ? 'info' : 'success');
+        else showToast(res?.error || 'Could not add Favorite', 'error');
+        await refreshSidebarTabs();
+      } else if (chosen.kind === 'action-duplicate-tab') {
+        await chrome.runtime.sendMessage({ type: 'DIA_DUPLICATE_TAB' });
+        showToast('Duplicated tab');
+      } else if (chosen.kind === 'action-mute-tab') {
+        const res = await chrome.runtime.sendMessage({ type: 'DIA_TOGGLE_MUTE_TAB' });
+        showToast(res?.muted ? 'Muted tab' : 'Unmuted tab', 'info');
       } else if (chosen.kind === 'url' || chosen.kind === 'search') {
         const isNewTabDocument = location.href.startsWith(chrome.runtime.getURL('newtab/recovery.html'));
         const shouldOpenInNewTab = openInNewTab || (currentPaletteMode !== 'url' && !isNewTabDocument);
@@ -3396,8 +5067,9 @@
     const isMeta = e.metaKey || e.ctrlKey;
     const key = e.key.toLowerCase();
 
-    const sidebarShortcut = (isMeta && !e.shiftKey && !e.altKey && key === 's') ||
-      (e.ctrlKey && !e.metaKey && e.shiftKey && !e.altKey && key === 's');
+    const isKeyS = key === 's' || e.code === 'KeyS';
+    const sidebarShortcut = (isMeta && !e.shiftKey && !e.altKey && isKeyS) ||
+      (e.ctrlKey && !e.metaKey && e.shiftKey && !e.altKey && isKeyS);
     if (settings.diaShortcutsEnabled && sidebarShortcut && !e.isComposing && !isEditableElement(e.composedPath()[0])) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -3493,6 +5165,13 @@
       return;
     }
 
+    if (isMeta && e.shiftKey && !e.altKey && key === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      clearTodayTabs();
+      return;
+    }
+
     if (isMeta && e.altKey && !e.shiftKey && key === 'e') {
       e.preventDefault();
       e.stopPropagation();
@@ -3545,7 +5224,11 @@
   function onRuntimeMessage(message, _sender, sendResponse) {
     if (!message || !message.type) return false;
 
-    if (message.type === 'DIA_TOGGLE_COMMAND_BAR') {
+    if (message.type === 'DIA_TOGGLE_SIDEBAR') {
+      isFullscreenWindow = true;
+      if (settings.enabled !== false) toggleSidebarPinned();
+      sendResponse({ ok: settings.enabled !== false });
+    } else if (message.type === 'DIA_TOGGLE_COMMAND_BAR') {
       const available = settings.enabled !== false && isFullscreenWindow && settings.commandBarEnabled;
       if (available) togglePalette(message.mode || 'command');
       sendResponse({ ok: available });
@@ -3553,9 +5236,7 @@
       copyPageUrl(message.format || 'url');
       sendResponse({ ok: true });
     } else if (message.type === 'DIA_TABS_UPDATED' && Array.isArray(message.tabs)) {
-      openTabs = message.tabs;
-      if (message.activeTabId) activeTabId = message.activeTabId;
-      renderSidebarTabs();
+      applySidebarPayload(message);
       if (isOpen) renderResults();
       sendResponse({ ok: true });
     } else if (message.type === 'DIA_WINDOW_STATE_CHANGED') {
@@ -3583,6 +5264,9 @@
     cleanupSidebarResize();
     cleanupSettingsPanel();
     cleanupDownloadsView();
+    cleanupArchiveView();
+    cleanupWindowFocusListeners();
+    closeContextMenu();
     document.documentElement.style.removeProperty('--arcflow-sidebar-width');
     document.documentElement.removeAttribute('data-arcflow-sidebar-resizing');
     window.removeEventListener('mousemove', onMouseMove);
