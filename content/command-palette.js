@@ -153,6 +153,8 @@
   let lastUndoBatch = null;
   let contextMenuEl = null;
   let folderPreviewEl = null;
+  let emojiPickerEl = null;
+  let recentEmojis = ['🚀', '💼', '🏠', '🎨', '💻', '📚', '⚡', '✨'];
   let folderPreviewHideTimer = null;
   let sidebarScrollAreaEl = null;
   let sidebarOverflowPillEl = null;
@@ -804,6 +806,7 @@
         justify-content: space-between;
         padding: 10px 10px 6px;
         gap: 4px;
+        flex-shrink: 0;
       }
 
       .dia-sb-nav-group {
@@ -844,6 +847,9 @@
       .dia-sb-url-bar {
         margin: 4px 10px 8px;
         padding: 6px 10px;
+        height: 40px;
+        min-height: 40px;
+        flex-shrink: 0;
         border-radius: 10px;
         background: var(--item-bg);
         border: 1px solid var(--item-border);
@@ -966,7 +972,7 @@
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 7px;
-        padding: 0 10px 8px;
+        padding: 2px 2px 10px;
       }
 
       .dia-sb-pinned-grid:empty {
@@ -974,8 +980,8 @@
       }
 
       .dia-sb-pin-tile {
-        height: 40px;
-        border-radius: 10px;
+        height: 44px;
+        border-radius: 11px;
         background: var(--item-bg);
         border: 1px solid var(--item-border);
         display: flex;
@@ -983,12 +989,12 @@
         justify-content: center;
         cursor: pointer;
         color: var(--text-secondary);
-        transition: background 120ms ease, transform 100ms ease, border-color 120ms ease;
+        transition: background 120ms ease, transform 100ms ease, border-color 120ms ease, box-shadow 120ms ease;
       }
 
       .dia-sb-pin-tile svg {
-        width: 17px;
-        height: 17px;
+        width: 20px;
+        height: 20px;
       }
 
       .dia-sb-pin-tile:hover {
@@ -1007,8 +1013,9 @@
       }
 
       .dia-sb-pin-tile img {
-        width: 17px;
-        height: 17px;
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
         object-fit: contain;
       }
 
@@ -1188,7 +1195,7 @@
       }
 
       .dia-sb-scroll-area {
-        flex: 1 1 auto;
+        flex: 1 1 0%;
         min-height: 0;
         overflow-x: hidden;
         overflow-y: auto;
@@ -1197,6 +1204,10 @@
         scrollbar-color: var(--item-border) transparent;
         display: flex;
         flex-direction: column;
+      }
+
+      .dia-sb-scroll-area > * {
+        flex-shrink: 0;
       }
 
       .dia-sidebar.is-downloads .dia-sb-scroll-area {
@@ -1208,6 +1219,7 @@
         border-radius: 10px;
         background: transparent;
         overflow: hidden;
+        flex-shrink: 0;
       }
 
       .dia-sb-folder.is-nested {
@@ -1421,6 +1433,7 @@
         align-items: center;
         padding: 6px 10px 8px;
         border-top: 1px solid var(--surface-divider);
+        flex-shrink: 0;
       }
       .dia-sb-footer-left {
         display: flex;
@@ -1674,7 +1687,7 @@
       }
 
       /* Inline URL loading progress bar */
-      .dia-sb-url-bar { position: relative; overflow: hidden; }
+      .dia-sb-url-bar { position: relative; overflow: hidden; flex-shrink: 0; height: 40px; min-height: 40px; }
       .dia-sb-url-progress {
         position: absolute;
         left: 0;
@@ -1892,6 +1905,7 @@
         border-radius: 10px;
         background: var(--sb-item-hover);
         border: 1px solid var(--sb-border);
+        flex-shrink: 0;
       }
       .dia-sb-audio-tray.is-visible { display: flex; }
       .dia-sb-audio-row {
@@ -1932,6 +1946,7 @@
         background: var(--sb-item-hover);
         border: 1px solid var(--sb-border);
         font-size: 11px;
+        flex-shrink: 0;
       }
       .dia-sb-dl-progress.is-visible { display: flex; }
       .dia-sb-dl-row { display: flex; align-items: center; gap: 6px; }
@@ -1944,34 +1959,38 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 3px;
+        gap: 12px;
         flex: 1;
         min-width: 0;
         overflow-x: auto;
         scrollbar-width: none;
-        padding: 0 4px;
+        padding: 0;
       }
       .dia-sb-spaces-bar::-webkit-scrollbar { display: none; }
       .dia-sb-space-dot {
         border: 0;
+        padding: 0;
         background: transparent;
         color: var(--sb-text-muted);
-        width: 24px;
-        height: 24px;
-        border-radius: 7px;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
+        font-size: 20px;
+        line-height: 1;
         cursor: pointer;
         flex: none;
-        transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+        opacity: 0.5;
+        transition: opacity 120ms ease, color 120ms ease, transform 120ms ease;
       }
-      .dia-sb-space-dot:hover { background: var(--sb-item-hover); color: var(--sb-text); }
+      .dia-sb-space-dot:hover { opacity: 0.85; color: var(--sb-text); }
       .dia-sb-space-dot.is-active {
-        background: var(--sb-item-active);
+        opacity: 1;
+        background: transparent;
         color: var(--sb-text);
-        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        box-shadow: none;
       }
 
       /* Folder Hover Preview Popover & Right-Click Context Menu */
@@ -2067,6 +2086,153 @@
         height: 14px;
         opacity: 0.72;
       }
+
+      /* Categorized Space Emoji Picker Popover */
+      .dia-emoji-picker {
+        position: fixed;
+        z-index: 2147483647;
+        width: 288px;
+        height: 332px;
+        border-radius: 13px;
+        background: var(--modal-bg, #ffffff);
+        color: var(--modal-text, #1f1f24);
+        border: 1px solid var(--sb-border, rgba(0,0,0,0.12));
+        box-shadow: 0 16px 42px rgba(0,0,0,0.22);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .dia-emoji-picker.is-open { display: flex; }
+      .dia-ep-tabs {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        padding: 6px 8px 4px;
+        border-bottom: 1px solid var(--sb-border, rgba(120,120,140,0.16));
+        gap: 2px;
+      }
+      .dia-ep-tab {
+        border: 0;
+        background: transparent;
+        color: var(--sb-text-muted, #6b7280);
+        height: 26px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0.65;
+        transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+      }
+      .dia-ep-tab:hover, .dia-ep-tab.is-active {
+        opacity: 1;
+        color: var(--modal-text, #1f1f24);
+        background: var(--sb-item-hover, rgba(120,120,140,0.14));
+      }
+      .dia-ep-tab svg { width: 15px; height: 15px; }
+      .dia-ep-search-wrap {
+        position: relative;
+        padding: 7px 10px 6px;
+        border-bottom: 1px solid var(--sb-border, rgba(120,120,140,0.12));
+      }
+      .dia-ep-search {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid var(--sb-border, rgba(120,120,140,0.2));
+        border-radius: 8px;
+        padding: 5px 26px 5px 9px;
+        background: var(--sb-item-hover, rgba(120,120,140,0.09));
+        color: inherit;
+        font: inherit;
+        font-size: 12px;
+        outline: none;
+      }
+      .dia-ep-search:focus { border-color: var(--accent, #5e5ce6); }
+      .dia-ep-search-ico {
+        position: absolute;
+        right: 17px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 13px;
+        height: 13px;
+        opacity: 0.55;
+        pointer-events: none;
+      }
+      .dia-ep-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 6px 10px 8px;
+      }
+      .dia-ep-cat-title {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        opacity: 0.52;
+        padding: 6px 2px 4px;
+      }
+      .dia-ep-grid {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 2px;
+      }
+      .dia-ep-btn {
+        border: 0;
+        background: transparent;
+        height: 30px;
+        border-radius: 8px;
+        font-size: 17px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 100ms ease, transform 100ms ease;
+      }
+      .dia-ep-btn:hover {
+        background: var(--sb-item-hover, rgba(120,120,140,0.16));
+        transform: scale(1.12);
+      }
+      .dia-ep-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        min-height: 38px;
+        border-top: 1px solid var(--sb-border, rgba(120,120,140,0.16));
+        background: var(--sb-item-hover, rgba(120,120,140,0.05));
+      }
+      .dia-ep-preview {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+      }
+      .dia-ep-preview-emoji { font-size: 20px; line-height: 1; flex: none; }
+      .dia-ep-preview-name {
+        font-size: 11.5px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .dia-ep-footer-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+      .dia-ep-action-btn {
+        border: 0;
+        background: transparent;
+        color: var(--sb-text-muted, #6b7280);
+        font: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 7px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .dia-ep-action-btn:hover { background: var(--sb-item-hover, rgba(120,120,140,0.18)); color: var(--modal-text, #1f1f24); }
+      .dia-ep-action-btn.is-danger:hover { background: rgba(229,72,77,0.15); color: #e5484d; }
       .dia-sb-folder-emoji { font-size: 15px; line-height: 1; }
     `;
 
@@ -2299,12 +2465,9 @@
       const curSpace = spaces.find((s) => s.id === activeSpaceId) || spaces[0];
       const items = [
         { label: 'Rename Space', onClick: () => beginWorkspaceRename() },
-        { label: 'Change Space Icon…', onClick: async () => {
-          const next = window.prompt('Enter an emoji or symbol for this Space:', curSpace?.icon || '✦');
-          if (next && next.trim()) {
-            await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'setIcon', spaceId: activeSpaceId, icon: next.trim() });
-            await refreshSidebarTabs();
-          }
+        { label: 'Change Space Icon…', onClick: () => {
+          const curIdx = Math.max(0, spaces.findIndex((s) => s.id === activeSpaceId));
+          openSpaceEmojiPicker(sbTools, curSpace, curIdx);
         }},
         { label: 'Cycle Space Theme', onClick: () => cycleSpaceTheme() },
         { label: settings.pinnedSectionCollapsed ? 'Expand Pinned Section' : 'Collapse Pinned Section', onClick: () => togglePinnedSectionCollapsed() },
@@ -2748,6 +2911,12 @@
       folderPreviewHideTimer = setTimeout(() => folderPreviewEl?.classList.remove('is-open'), 180);
     });
     shadow.appendChild(folderPreviewEl);
+
+    emojiPickerEl = document.createElement('div');
+    emojiPickerEl.className = 'dia-emoji-picker';
+    emojiPickerEl.setAttribute('role', 'dialog');
+    emojiPickerEl.setAttribute('aria-label', 'Choose Space Icon');
+    shadow.appendChild(emojiPickerEl);
 
     const sbScrollArea = document.createElement('div');
     sbScrollArea.className = 'dia-sb-scroll-area';
@@ -3426,12 +3595,12 @@
 
   const SPACE_SHAPE_ORDER = ['circle', 'square', 'triangle', 'diamond', 'hexagon', 'star'];
   const SPACE_SHAPE_SVGS = {
-    circle: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="5"/></svg>',
-    square: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="2"/></svg>',
-    triangle: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 2.6 13.6 12.6a.6.6 0 0 1-.52.9H2.92a.6.6 0 0 1-.52-.9L8 2.6Z"/></svg>',
-    diamond: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 2.2 13.8 8 8 13.8 2.2 8 8 2.2Z"/></svg>',
-    hexagon: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 2.1 13.1 5.05v5.9L8 13.9 2.9 10.95v-5.9L8 2.1Z"/></svg>',
-    star: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 2.2 9.75 5.75 13.65 6.3 10.8 9.05 11.5 12.95 8 11.1 4.5 12.95 5.2 9.05 2.35 6.3 6.25 5.75 8 2.2Z"/></svg>'
+    circle: '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="5"/></svg>',
+    square: '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="2"/></svg>',
+    triangle: '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 2.6 13.6 12.6a.6.6 0 0 1-.52.9H2.92a.6.6 0 0 1-.52-.9L8 2.6Z"/></svg>',
+    diamond: '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 2.2 13.8 8 8 13.8 2.2 8 8 2.2Z"/></svg>',
+    hexagon: '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 2.1 13.1 5.05v5.9L8 13.9 2.9 10.95v-5.9L8 2.1Z"/></svg>',
+    star: '<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 2.2 9.75 5.75 13.65 6.3 10.8 9.05 11.5 12.95 8 11.1 4.5 12.95 5.2 9.05 2.35 6.3 6.25 5.75 8 2.2Z"/></svg>'
   };
 
   function getSpaceIconMarkup(sp, index) {
@@ -3444,6 +3613,306 @@
     return { text: raw };
   }
 
+  const EMOJI_CATEGORIES = [
+    {
+      id: 'recent',
+      label: 'Frequently Used',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+      items: []
+    },
+    {
+      id: 'smileys',
+      label: 'Smileys & People',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>',
+      items: [
+        ['😀', 'Grinning face'], ['😄', 'Smiling eyes'], ['😁', 'Beaming face'], ['😂', 'Face with tears of joy'],
+        ['😊', 'Warm smile'], ['😍', 'Heart eyes'], ['🤩', 'Star-struck'], ['😎', 'Cool sunglasses'],
+        ['🥳', 'Partying face'], ['🤓', 'Nerd face'], ['🤔', 'Thinking face'], ['🤯', 'Mind blown'],
+        ['😴', 'Sleeping face'], ['😇', 'Halo smile'], ['🫶', 'Heart hands'], ['🙌', 'Raising hands'],
+        ['👍', 'Thumbs up'], ['👋', 'Waving hand'], ['💪', 'Flexed biceps'], ['🧠', 'Brain'],
+        ['👀', 'Eyes'], ['🤖', 'Robot'], ['👾', 'Alien monster'], ['👻', 'Ghost']
+      ]
+    },
+    {
+      id: 'nature',
+      label: 'Animals & Nature',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4-4 7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 3 8 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+      items: [
+        ['🐶', 'Dog'], ['🐱', 'Cat'], ['🦊', 'Fox'], ['🦁', 'Lion'],
+        ['🐼', 'Panda'], ['🦉', 'Owl'], ['🦋', 'Butterfly'], ['🐙', 'Octopus'],
+        ['🌱', 'Seedling'], ['🌿', 'Herb'], ['🌵', 'Cactus'], ['🌻', 'Sunflower'],
+        ['🌸', 'Cherry blossom'], ['🌳', 'Tree'], ['🔥', 'Fire'], ['⚡', 'Lightning'],
+        ['🌈', 'Rainbow'], ['☀️', 'Sun'], ['🌙', 'Crescent moon'], ['⭐', 'Star'],
+        ['🌊', 'Ocean wave'], ['❄️', 'Snowflake'], ['🍀', 'Four leaf clover'], ['🌎', 'Earth globe']
+      ]
+    },
+    {
+      id: 'food',
+      label: 'Food & Drink',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>',
+      items: [
+        ['☕', 'Coffee'], ['🍵', 'Matcha tea'], ['🧋', 'Bubble tea'], ['🍺', 'Beer'],
+        ['🍕', 'Pizza'], ['🍔', 'Burger'], ['🌮', 'Taco'], ['🍣', 'Sushi'],
+        ['🍜', 'Ramen'], ['🥑', 'Avocado'], ['🍎', 'Red apple'], ['🍓', 'Strawberry'],
+        ['🍋', 'Lemon'], ['🍩', 'Donut'], ['🍪', 'Cookie'], ['🎂', 'Birthday cake']
+      ]
+    },
+    {
+      id: 'activities',
+      label: 'Activities & Creative',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M4.6 9h14.8M4.6 15h14.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>',
+      items: [
+        ['🎨', 'Artist palette'], ['🎬', 'Clapper board'], ['🎵', 'Musical note'], ['🎧', 'Headphones'],
+        ['🎮', 'Video game'], ['🏆', 'Trophy'], ['🎯', 'Direct hit'], ['🧩', 'Puzzle piece'],
+        ['⚽', 'Soccer ball'], ['🏀', 'Basketball'], ['🏃', 'Running'], ['🧘', 'Meditation'],
+        ['📸', 'Camera'], ['🎤', 'Microphone'], ['🎸', 'Guitar'], ['🎲', 'Game die']
+      ]
+    },
+    {
+      id: 'travel',
+      label: 'Travel & Places',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+      items: [
+        ['🚀', 'Rocket'], ['✈️', 'Airplane'], ['🚗', 'Car'], ['🚲', 'Bicycle'],
+        ['🏠', 'House'], ['🏢', 'Office building'], ['🏕️', 'Camping'], ['🏝️', 'Desert island'],
+        ['🏔️', 'Mountain'], ['🗺️', 'World map'], ['🧭', 'Compass'], ['🏖️', 'Beach'],
+        ['🌃', 'Night city'], ['🗼', 'Tower'], ['🛸', 'Flying saucer'], ['⛵', 'Sailboat']
+      ]
+    },
+    {
+      id: 'objects',
+      label: 'Work & Objects',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+      items: [
+        ['💼', 'Briefcase'], ['💻', 'Laptop'], ['🖥️', 'Desktop'], ['📱', 'Mobile phone'],
+        ['💡', 'Light bulb'], ['📚', 'Books'], ['📝', 'Memo'], ['📁', 'Folder'],
+        ['📌', 'Pushpin'], ['🔑', 'Key'], ['🔒', 'Lock'], ['🛠️', 'Tools'],
+        ['⚙️', 'Gear'], ['🧪', 'Test tube'], ['📈', 'Chart increasing'], ['💰', 'Money bag'],
+        ['💳', 'Credit card'], ['🛒', 'Shopping cart'], ['📅', 'Calendar'], ['📬', 'Mailbox'],
+        ['🔬', 'Microscope'], ['📡', 'Satellite'], ['🧲', 'Magnet'], ['📦', 'Package']
+      ]
+    },
+    {
+      id: 'symbols',
+      label: 'Symbols',
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.5 5.5 21l2-7.8L2 9h7z"/></svg>',
+      items: [
+        ['✨', 'Sparkles'], ['❤️', 'Red heart'], ['💜', 'Purple heart'], ['💙', 'Blue heart'],
+        ['💚', 'Green heart'], ['🧡', 'Orange heart'], ['💛', 'Yellow heart'], ['🤍', 'White heart'],
+        ['✅', 'Check mark'], ['💎', 'Gem stone'], ['🔮', 'Crystal ball'], ['♾️', 'Infinity'],
+        ['🔴', 'Red circle'], ['🟠', 'Orange circle'], ['🟡', 'Yellow circle'], ['🟢', 'Green circle'],
+        ['🔵', 'Blue circle'], ['🟣', 'Purple circle'], ['⚫', 'Black circle'], ['⚪', 'White circle']
+      ]
+    }
+  ];
+
+  function closeEmojiPicker() {
+    if (!emojiPickerEl) return;
+    emojiPickerEl.classList.remove('is-open');
+    emojiPickerEl.replaceChildren();
+  }
+
+  async function openSpaceEmojiPicker(anchorEl, sp, index) {
+    buildShadowDOM();
+    if (!emojiPickerEl || !sp) return;
+    closeContextMenu();
+    closeEmojiPicker();
+
+    try {
+      const stored = await chrome.storage.local.get({ arcflowRecentEmojis: recentEmojis });
+      if (Array.isArray(stored.arcflowRecentEmojis) && stored.arcflowRecentEmojis.length) {
+        recentEmojis = stored.arcflowRecentEmojis.slice(0, 16);
+      }
+    } catch {
+      // Use in-memory recent emojis
+    }
+
+    const selectEmoji = async (emoji) => {
+      const clean = String(emoji || '').trim();
+      if (!clean) return;
+      recentEmojis = [clean, ...recentEmojis.filter((e) => e !== clean)].slice(0, 16);
+      chrome.storage.local.set({ arcflowRecentEmojis: recentEmojis }).catch(() => {});
+      await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'setIcon', spaceId: sp.id, icon: clean });
+      closeEmojiPicker();
+      await refreshSidebarTabs();
+    };
+
+    const tabsBar = document.createElement('div');
+    tabsBar.className = 'dia-ep-tabs';
+
+    const searchWrap = document.createElement('div');
+    searchWrap.className = 'dia-ep-search-wrap';
+    const searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.className = 'dia-ep-search';
+    searchInput.placeholder = 'Search or press ⌃⌘Space…';
+    searchInput.setAttribute('aria-label', 'Search emojis or insert from system emoji picker');
+    const searchIco = document.createElement('span');
+    searchIco.className = 'dia-ep-search-ico';
+    searchIco.innerHTML = ICONLY.search;
+    searchWrap.append(searchInput, searchIco);
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'dia-ep-body';
+
+    const footerBar = document.createElement('div');
+    footerBar.className = 'dia-ep-footer';
+    const previewWrap = document.createElement('div');
+    previewWrap.className = 'dia-ep-preview';
+    const previewEmoji = document.createElement('span');
+    previewEmoji.className = 'dia-ep-preview-emoji';
+    const previewName = document.createElement('span');
+    previewName.className = 'dia-ep-preview-name';
+    previewName.textContent = sp.name;
+    previewWrap.append(previewEmoji, previewName);
+
+    const footerActions = document.createElement('div');
+    footerActions.className = 'dia-ep-footer-actions';
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'dia-ep-action-btn';
+    resetBtn.title = 'Reset to geometric shape';
+    resetBtn.textContent = 'Reset';
+    resetBtn.addEventListener('click', async () => {
+      const defaultShape = SPACE_SHAPE_ORDER[index % SPACE_SHAPE_ORDER.length];
+      await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'setIcon', spaceId: sp.id, icon: defaultShape });
+      closeEmojiPicker();
+      await refreshSidebarTabs();
+    });
+    footerActions.appendChild(resetBtn);
+    if (spaces.length > 1) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'dia-ep-action-btn is-danger';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', async () => {
+        if (!window.confirm(`Delete Space "${sp.name}"?`)) return;
+        await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'delete', spaceId: sp.id });
+        closeEmojiPicker();
+        await refreshSidebarTabs();
+      });
+      footerActions.appendChild(delBtn);
+    }
+    footerBar.append(previewWrap, footerActions);
+
+    const emojiNameMap = new Map();
+    for (const cat of EMOJI_CATEGORIES) {
+      for (const [em, nm] of cat.items) emojiNameMap.set(em, nm);
+    }
+
+    const sectionEls = new Map();
+    const renderBody = (query = '') => {
+      bodyEl.replaceChildren();
+      sectionEls.clear();
+      const q = query.trim().toLowerCase();
+      const cats = EMOJI_CATEGORIES.map((c) =>
+        c.id === 'recent'
+          ? { ...c, items: recentEmojis.map((em) => [em, emojiNameMap.get(em) || 'Recent emoji']) }
+          : c
+      );
+      for (const cat of cats) {
+        const matches = q
+          ? cat.items.filter(([em, nm]) => nm.toLowerCase().includes(q) || em.includes(q))
+          : cat.items;
+        if (!matches.length) continue;
+        const titleEl = document.createElement('div');
+        titleEl.className = 'dia-ep-cat-title';
+        titleEl.textContent = cat.label;
+        const gridEl = document.createElement('div');
+        gridEl.className = 'dia-ep-grid';
+        for (const [em, nm] of matches) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dia-ep-btn';
+          btn.textContent = em;
+          btn.title = nm;
+          btn.addEventListener('mouseenter', () => {
+            previewEmoji.textContent = em;
+            previewName.textContent = nm;
+          });
+          btn.addEventListener('click', () => selectEmoji(em));
+          gridEl.appendChild(btn);
+        }
+        sectionEls.set(cat.id, titleEl);
+        bodyEl.append(titleEl, gridEl);
+      }
+      if (!bodyEl.children.length) {
+        const empty = document.createElement('div');
+        empty.className = 'dia-ctx-label';
+        empty.style.padding = '12px 4px';
+        empty.textContent = 'Press Enter to use custom icon or press ⌃⌘Space';
+        bodyEl.appendChild(empty);
+      }
+    };
+
+    const tabBtns = [];
+    for (const cat of EMOJI_CATEGORIES) {
+      const tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = `dia-ep-tab${cat.id === 'recent' ? ' is-active' : ''}`;
+      tb.title = cat.label;
+      tb.innerHTML = cat.svg;
+      tb.addEventListener('click', () => {
+        tabBtns.forEach((b) => b.classList.remove('is-active'));
+        tb.classList.add('is-active');
+        if (searchInput.value) {
+          searchInput.value = '';
+          renderBody('');
+        }
+        sectionEls.get(cat.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      tabBtns.push(tb);
+      tabsBar.appendChild(tb);
+    }
+
+    searchInput.addEventListener('input', () => {
+      const val = searchInput.value.trim();
+      // If user inserted an emoji directly via system emoji picker (⌃⌘Space / Win+.), apply it immediately!
+      if (val && /\p{Extended_Pictographic}/u.test(val)) {
+        const seg = Array.from(val).slice(0, 2).join('');
+        void selectEmoji(seg);
+        return;
+      }
+      renderBody(val);
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { closeEmojiPicker(); return; }
+      if (e.key === 'Enter') {
+        const firstBtn = bodyEl.querySelector('.dia-ep-btn');
+        if (firstBtn) firstBtn.click();
+        else if (searchInput.value.trim()) void selectEmoji(searchInput.value.trim().slice(0, 4));
+      }
+    });
+
+    renderBody('');
+    emojiPickerEl.append(tabsBar, searchWrap, bodyEl, footerBar);
+    emojiPickerEl.classList.add('is-open');
+
+    const aRect = anchorEl.getBoundingClientRect();
+    const pRect = emojiPickerEl.getBoundingClientRect();
+    const left = Math.max(8, Math.min(aRect.left, window.innerWidth - pRect.width - 8));
+    const top = aRect.top - pRect.height - 8 >= 8
+      ? aRect.top - pRect.height - 8
+      : Math.min(aRect.bottom + 8, window.innerHeight - pRect.height - 8);
+    emojiPickerEl.style.left = `${left}px`;
+    emojiPickerEl.style.top = `${top}px`;
+
+    requestAnimationFrame(() => searchInput.focus());
+
+    const dismiss = (ev) => {
+      if (ev.type === 'keydown' && ev.key !== 'Escape') return;
+      if (ev.type === 'pointerdown' && emojiPickerEl && ev.composedPath().includes(emojiPickerEl)) return;
+      closeEmojiPicker();
+      document.removeEventListener('pointerdown', dismiss, true);
+      document.removeEventListener('keydown', dismiss, true);
+    };
+    setTimeout(() => {
+      document.addEventListener('pointerdown', dismiss, true);
+      document.addEventListener('keydown', dismiss, true);
+    }, 0);
+  }
+
   function renderSpacesBar() {
     if (!sidebarSpacesBarEl) return;
     sidebarSpacesBarEl.replaceChildren();
@@ -3451,12 +3920,16 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `dia-sb-space-dot${sp.id === activeSpaceId ? ' is-active' : ''}`;
-      btn.title = `${sp.name} (Right-click to change shape)`;
+      btn.title = sp.id === activeSpaceId ? `${sp.name} (Click to pick emoji)` : `${sp.name} (Click to switch · Right-click to pick emoji)`;
       const iconSpec = getSpaceIconMarkup(sp, index);
       if (iconSpec.html) btn.innerHTML = iconSpec.html;
       else btn.textContent = iconSpec.text;
-      btn.addEventListener('click', async () => {
-        if (sp.id === activeSpaceId) return;
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (sp.id === activeSpaceId) {
+          void openSpaceEmojiPicker(btn, sp, index);
+          return;
+        }
         await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'switch', spaceId: sp.id });
         selectedTabIds.clear();
         await refreshSidebarTabs();
@@ -3464,39 +3937,7 @@
       btn.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const shapeLabels = [
-          ['circle', 'Circle'],
-          ['square', 'Square'],
-          ['triangle', 'Triangle'],
-          ['diamond', 'Diamond'],
-          ['hexagon', 'Hexagon'],
-          ['star', 'Star']
-        ];
-        const items = [
-          { type: 'label', label: `${sp.name} Shape` },
-          ...shapeLabels.map(([shapeKey, shapeName]) => ({
-            label: shapeName,
-            onClick: async () => {
-              await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'setIcon', spaceId: sp.id, icon: shapeKey });
-              await refreshSidebarTabs();
-            }
-          }))
-        ];
-        if (spaces.length > 1) {
-          items.push(
-            { type: 'sep' },
-            {
-              label: `Delete "${sp.name}"`,
-              danger: true,
-              onClick: async () => {
-                if (!window.confirm(`Delete Space "${sp.name}"?`)) return;
-                await chrome.runtime.sendMessage({ type: 'DIA_MANAGE_SPACES', action: 'delete', spaceId: sp.id });
-                await refreshSidebarTabs();
-              }
-            }
-          );
-        }
-        openContextMenu(e.clientX, e.clientY, items);
+        void openSpaceEmojiPicker(btn, sp, index);
       });
       sidebarSpacesBarEl.appendChild(btn);
     });
@@ -3504,7 +3945,7 @@
     addSpaceBtn.type = 'button';
     addSpaceBtn.className = 'dia-sb-space-dot';
     addSpaceBtn.title = 'New Space';
-    addSpaceBtn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>';
+    addSpaceBtn.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>';
     addSpaceBtn.addEventListener('click', () => promptCreateSpace());
     sidebarSpacesBarEl.appendChild(addSpaceBtn);
   }
@@ -3915,9 +4356,23 @@
       sidebarUrlProgressEl.classList.toggle('is-loading', currentActiveTab?.status === 'loading');
     }
 
-    // 1. Global Favorites 3-Column Grid (persistent across all Spaces, up to 12)
-    sidebarPinnedGridEl.style.display = favorites.length ? '' : 'none';
+    // 1. Arc-Style 3-Column Pinned & Favorites Grid (default view for Pinned Tabs)
+    const multiSpace = spaces.length > 1;
+    const spaceTabs = multiSpace
+      ? openTabs.filter((t) => !t.spaceId || t.spaceId === activeSpaceId || (activeSpaceId === spaces[0]?.id && !spaces.some((s) => s.id === t.spaceId)))
+      : openTabs;
+
+    const pinnedTabs = spaceTabs.filter((t) => t.pinned);
+    const unpinnedTabs = spaceTabs.filter((t) => !t.pinned);
+
+    const renderedGridUrls = new Set();
+    let gridTileCount = 0;
+
+    // Render Favorites first
     for (const favItem of favorites.slice(0, 12)) {
+      if (gridTileCount >= 12) break;
+      renderedGridUrls.add(favItem.url);
+      gridTileCount++;
       const tile = document.createElement('div');
       const matchingTab = openTabs.find((t) => t.url === favItem.url || (t.url && t.url.startsWith(favItem.url.replace(/\/$/, ''))));
       const isCurrent = matchingTab && (activeTabId ? matchingTab.id === activeTabId : Boolean(matchingTab.active));
@@ -3972,14 +4427,89 @@
       sidebarPinnedGridEl.appendChild(tile);
     }
 
-    // Filter tabs to active Space (if only 1 Space exists, show all tabs)
-    const multiSpace = spaces.length > 1;
-    const spaceTabs = multiSpace
-      ? openTabs.filter((t) => !t.spaceId || t.spaceId === activeSpaceId || (activeSpaceId === spaces[0]?.id && !spaces.some((s) => s.id === t.spaceId)))
-      : openTabs;
+    // Render Chrome Pinned Tabs in the same Arc 3-column Grid View by default
+    for (const tab of pinnedTabs) {
+      if (gridTileCount >= 12) break;
+      if (tab.url && renderedGridUrls.has(tab.url)) continue;
+      gridTileCount++;
+      const tile = document.createElement('div');
+      const isCurrent = activeTabId ? tab.id === activeTabId : Boolean(tab.active);
+      const canResetPinned = Boolean(tab.pinnedOriginUrl && tab.pinnedOriginUrl !== tab.url);
+      tile.className = `dia-sb-pin-tile${isCurrent ? ' is-active' : ''}`;
+      tile.title = `${tab.title || tab.url}${canResetPinned ? ' · ⌘-click to reset URL' : ''} (Right-click for options)`;
 
-    const pinnedTabs = spaceTabs.filter((t) => t.pinned);
-    const unpinnedTabs = spaceTabs.filter((t) => !t.pinned);
+      if (tab.favIconUrl && /^https?:\/\//i.test(tab.favIconUrl)) {
+        const img = document.createElement('img');
+        img.src = tab.favIconUrl;
+        img.alt = '';
+        img.onerror = () => { tile.innerHTML = ICONLY.globe; };
+        tile.appendChild(img);
+      } else {
+        tile.innerHTML = ICONLY.globe;
+      }
+
+      if (tab.audible) {
+        const dot = document.createElement('span');
+        dot.className = 'dia-sb-pin-audio-dot';
+        dot.title = 'Playing audio';
+        tile.appendChild(dot);
+      }
+
+      tile.addEventListener('click', async (e) => {
+        if (canResetPinned && (e.metaKey || e.ctrlKey)) {
+          await chrome.runtime.sendMessage({ type: 'DIA_RESET_PINNED_TAB', tabId: tab.id, keepCurrentInNewTab: true });
+          showToast('Reset Pinned Tab & kept page in new tab');
+          return;
+        }
+        await chrome.runtime.sendMessage({ type: 'DIA_SWITCH_TAB', tabId: tab.id, windowId: tab.windowId });
+      });
+
+      tile.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const items = [
+          { label: 'Unpin Tab', onClick: async () => {
+            await chrome.runtime.sendMessage({ type: 'DIA_TOGGLE_PIN_TAB', tabId: tab.id });
+            await refreshSidebarTabs();
+          }}
+        ];
+        if (canResetPinned) {
+          items.push({ label: 'Reset to Pinned URL', onClick: async () => {
+            await chrome.runtime.sendMessage({ type: 'DIA_RESET_PINNED_TAB', tabId: tab.id });
+            showToast('Reset Pinned Tab');
+          }});
+        }
+        items.push(
+          { label: 'Edit Pinned URL…', onClick: async () => {
+            const nextUrl = window.prompt('Pinned URL:', tab.pinnedOriginUrl || tab.url);
+            if (!nextUrl || !nextUrl.trim()) return;
+            const res = await chrome.runtime.sendMessage({ type: 'DIA_EDIT_PINNED_URL', tabId: tab.id, url: nextUrl.trim() });
+            if (res?.ok) showToast('Updated Pinned URL');
+            else showToast('Enter a valid http(s) URL', 'error');
+          }},
+          { type: 'sep' },
+          { label: tab.muted ? 'Unmute Tab' : 'Mute Tab', onClick: async () => {
+            await chrome.runtime.sendMessage({ type: 'DIA_TOGGLE_MUTE_TAB', tabId: tab.id });
+            await refreshSidebarTabs();
+          }},
+          { label: 'Duplicate Tab', onClick: async () => {
+            await chrome.runtime.sendMessage({ type: 'DIA_DUPLICATE_TAB', tabId: tab.id });
+            showToast('Duplicated tab');
+          }},
+          { label: 'Copy Clean URL', onClick: async () => {
+            await copyTextToClipboard(cleanUrlForSupercopy(tab.url));
+            showToast('Copied clean URL');
+          }},
+          { type: 'sep' },
+          { label: 'Close Tab', danger: true, onClick: () => closeTabFromList(tab.id) }
+        );
+        openContextMenu(e.clientX, e.clientY, items);
+      });
+
+      sidebarPinnedGridEl.appendChild(tile);
+    }
+
+    sidebarPinnedGridEl.style.display = gridTileCount > 0 ? '' : 'none';
 
     // Group unpinned tabs into Smart Folders vs loose Today tabs
     const folderBuckets = new Map();
@@ -4226,11 +4756,9 @@
       return row;
     }
 
-    // Render Space-specific Pinned Tabs above Folders
+    // Pinned tabs are rendered in the Arc 3-column grid above by default.
     if (sidebarPinnedTabsEl) {
-      for (const tab of pinnedTabs) {
-        sidebarPinnedTabsEl.appendChild(createTabRowElement(tab, 'pinned'));
-      }
+      sidebarPinnedTabsEl.style.display = 'none';
     }
 
     const folderRoots = [];
@@ -5267,6 +5795,7 @@
     cleanupArchiveView();
     cleanupWindowFocusListeners();
     closeContextMenu();
+    closeEmojiPicker();
     document.documentElement.style.removeProperty('--arcflow-sidebar-width');
     document.documentElement.removeAttribute('data-arcflow-sidebar-resizing');
     window.removeEventListener('mousemove', onMouseMove);

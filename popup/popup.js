@@ -473,7 +473,8 @@ function bindEvents() {
         const res = await chrome.runtime.sendMessage({ type: 'DIA_ACTIVATE_ARC', windowId: win.id });
         if (!res?.ok) throw new Error(res?.error || 'Could not enter full screen.');
         currentSettings = { ...currentSettings, enabled: true, activationMode: 'fullscreen' };
-        await syncWindowStateToggles();
+        closeSettingsView();
+        return;
       } catch (err) {
         await syncWindowStateToggles();
         errorEl.textContent = err.message || 'Could not enter full screen.';

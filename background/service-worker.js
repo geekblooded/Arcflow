@@ -298,7 +298,7 @@ async function isArcflowActive() {
   return arcflowActivated === true;
 }
 
-async function notifyWindowMode(tabId, windowId) {
+async function notifyWindowMode(tabId, windowId, extra = {}) {
   try {
     const win = await chrome.windows.get(windowId);
     await chrome.tabs.sendMessage(tabId, {
@@ -306,7 +306,8 @@ async function notifyWindowMode(tabId, windowId) {
       isFullscreen: win.state === 'fullscreen' && await isArcflowActive(),
       isFrameless: win.type === 'popup',
       windowState: win.state,
-      windowType: win.type
+      windowType: win.type,
+      ...extra
     });
   } catch {
     // The new document may not have installed its content script yet.
@@ -746,15 +747,31 @@ chrome.commands.onCommand.addListener(async (command) => {
 chrome.windows.onBoundsChanged.addListener(async (win) => {
   try {
     const isFullscreen = win.state === 'fullscreen';
-    const session = await chrome.storage.session.get(['arcFullscreenWindowId', 'arcSetupWindowId']);
+    const session = await chrome.storage.session.get([
+      'arcFullscreenWindowId',
+      'arcSetupWindowId',
+      'arcflowGlowPendingWindowId',
+      'arcflowGlowPendingAt'
+    ]);
     if (isFullscreen && session.arcSetupWindowId === win.id && session.arcFullscreenWindowId !== win.id) {
       await chrome.storage.session.set({ arcFullscreenWindowId: win.id });
     }
     if (!isFullscreen && session.arcFullscreenWindowId === win.id) {
-      await chrome.storage.session.remove(['arcFullscreenWindowId', 'arcSetupWindowId', 'arcflowActivated', 'arcflowWelcomeWindowId']);
+      await chrome.storage.session.remove([
+        'arcFullscreenWindowId',
+        'arcSetupWindowId',
+        'arcflowActivated',
+        'arcflowWelcomeWindowId',
+        'arcflowGlowPendingWindowId',
+        'arcflowGlowPendingAt'
+      ]);
       await chrome.storage.sync.set({ enabled: false });
       await chrome.storage.local.set({ enabled: false });
     }
+    const activeFullscreen = isFullscreen && await isArcflowActive();
+    const glowFresh = Date.now() - Number(session.arcflowGlowPendingAt || 0) < 15000;
+    const playFullscreenGlow =
+      activeFullscreen && session.arcflowGlowPendingWindowId === win.id && glowFresh;
     const isFrameless = win.type === 'popup';
     const tabs = await chrome.tabs.query({ active: true, windowId: win.id });
     for (const tab of tabs) {
@@ -762,10 +779,11 @@ chrome.windows.onBoundsChanged.addListener(async (win) => {
         try {
           await chrome.tabs.sendMessage(tab.id, {
             type: 'DIA_WINDOW_STATE_CHANGED',
-            isFullscreen: isFullscreen && await isArcflowActive(),
+            isFullscreen: activeFullscreen,
             isFrameless,
             windowState: win.state,
-            windowType: win.type
+            windowType: win.type,
+            playFullscreenGlow
           });
         } catch {
           // Restricted page
@@ -1042,14 +1060,30 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         await chrome.storage.session.set({
           arcFullscreenWindowId: win.id,
           arcflowActivated: true,
-          arcflowWelcomeWindowId: win.id
+          arcflowGlowPendingWindowId: win.id,
+          arcflowGlowPendingAt: Date.now()
         });
         const tabs = await chrome.tabs.query({ active: true });
-        await Promise.all(tabs.filter(tab => tab.id != null).map(tab => notifyWindowMode(tab.id, tab.windowId)));
+        await Promise.all(
+          tabs
+            .filter(tab => tab.id != null)
+            .map(tab =>
+              notifyWindowMode(tab.id, tab.windowId, {
+                playFullscreenGlow: tab.windowId === win.id
+              })
+            )
+        );
         await broadcastTabsUpdated();
         sendResponse({ ok: true });
       } catch (err) {
-        await chrome.storage.session.remove(['arcFullscreenWindowId', 'arcSetupWindowId', 'arcflowActivated', 'arcflowWelcomeWindowId']);
+        await chrome.storage.session.remove([
+          'arcFullscreenWindowId',
+          'arcSetupWindowId',
+          'arcflowActivated',
+          'arcflowWelcomeWindowId',
+          'arcflowGlowPendingWindowId',
+          'arcflowGlowPendingAt'
+        ]);
         await chrome.storage.sync.set({ enabled: false });
         sendResponse({ ok: false, error: String(err) });
       }
@@ -1082,12 +1116,29 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const win = windowId
           ? await chrome.windows.get(windowId)
           : await chrome.windows.getCurrent();
+        const isFullscreen = win.state === 'fullscreen' && await isArcflowActive();
+        let playFullscreenGlow = false;
+        if (isFullscreen) {
+          const glowSession = await chrome.storage.session.get([
+            'arcflowGlowPendingWindowId',
+            'arcflowGlowPendingAt'
+          ]);
+          const fresh = Date.now() - Number(glowSession.arcflowGlowPendingAt || 0) < 15000;
+          if (glowSession.arcflowGlowPendingWindowId === win.id && fresh) {
+            playFullscreenGlow = true;
+            await chrome.storage.session.remove([
+              'arcflowGlowPendingWindowId',
+              'arcflowGlowPendingAt'
+            ]);
+          }
+        }
         sendResponse({
-          isFullscreen: win.state === 'fullscreen' && await isArcflowActive(),
+          isFullscreen,
           isFrameless: win.type === 'popup',
           windowState: win.state,
           windowType: win.type,
-          activeTabId: sender.tab?.id ?? null
+          activeTabId: sender.tab?.id ?? null,
+          playFullscreenGlow
         });
       } catch {
         sendResponse({ isFullscreen: false, isFrameless: false, windowState: 'normal', windowType: 'normal' });
