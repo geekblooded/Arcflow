@@ -58,7 +58,28 @@ const ARCHIVE_KEY = 'arcflowArchivedTabs';
 const TAB_LAST_ACTIVE_KEY = 'arcflowTabLastActive';
 const COLLAPSED_FOLDERS_KEY = 'arcflowCollapsedFolders';
 const SIDEBAR_SCROLL_KEY = 'arcflowSidebarScrollByWindow';
+const FOLDER_SNAPSHOT_KEY = 'arcflowFolderSnapshot';
+const FOLDER_SYNC_BACKUP_KEY = 'arcflowFolderTreeBackup';
+const GROUP_UID_MAP_KEY = 'arcflowGroupUidMap';
+const TAB_META_SNAPSHOT_KEY = 'arcflowTabMetaByUrl';
+const EXPLICIT_ACTIVE_KEY = 'arcflowExplicitlyActivated';
 const AUTO_ARCHIVE_ALARM = 'arcflow-auto-archive';
+
+const closingWindowIds = new Set();
+
+function normalizeUrlForMatch(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return rawUrl;
+    u.hash = '';
+    let s = u.toString();
+    if (s.length > 1 && s.endsWith('/')) s = s.slice(0, -1);
+    return s;
+  } catch {
+    return rawUrl.trim();
+  }
+}
 
 async function getCollapsedFoldersList() {
   try {
@@ -88,14 +109,15 @@ async function setFolderCollapsedInStorage(folderKey, collapsed) {
 }
 
 async function getSidebarScrollTop(windowId) {
-  if (!Number.isInteger(windowId)) return 0;
+  if (!Number.isInteger(windowId)) return null;
   try {
     const stored = await chrome.storage.session.get({ [SIDEBAR_SCROLL_KEY]: {} });
     const byWindow = stored[SIDEBAR_SCROLL_KEY] || {};
-    const val = Number(byWindow[String(windowId)] || 0);
-    return Number.isFinite(val) && val > 0 ? Math.round(val) : 0;
+    if (!(String(windowId) in byWindow)) return null;
+    const val = Number(byWindow[String(windowId)]);
+    return Number.isFinite(val) && val >= 0 ? Math.round(val) : null;
   } catch {
-    return 0;
+    return null;
   }
 }
 
@@ -111,6 +133,431 @@ async function setSidebarScrollTop(windowId, scrollTop) {
     // Ignore transient session storage errors
   }
   return clamped;
+}
+
+let folderSyncQueue = Promise.resolve();
+let syncBackupTimer = null;
+
+function scheduleSyncFolderBackup(records) {
+  clearTimeout(syncBackupTimer);
+  syncBackupTimer = setTimeout(() => {
+    try {
+      const compact = (Array.isArray(records) ? records : []).slice(0, 32).map((r) => ({
+        u: r.uid,
+        t: String(r.title || 'Folder').slice(0, 50),
+        c: r.color || 'grey',
+        pu: r.parentUid || null,
+        pt: r.parentTitle ? String(r.parentTitle).slice(0, 50) : null,
+        pc: r.parentColor || null,
+        i: r.icon || '',
+        s: r.spaceId || 'default',
+        k: r.collapsed ? 1 : 0,
+        urls: (Array.isArray(r.tabUrls) ? r.tabUrls : []).slice(0, 5).map((u) => u.slice(0, 120))
+      }));
+      const json = JSON.stringify(compact);
+      if (json.length <= 7000) {
+        chrome.storage.sync.set({ [FOLDER_SYNC_BACKUP_KEY]: compact }).catch(() => {});
+      }
+    } catch {
+      // Ignore sync quota errors
+    }
+  }, 400);
+}
+
+function reconcileFolderMetadata(options = {}) {
+  const run = async () => {
+    if (!chrome.tabGroups || typeof chrome.tabGroups.query !== 'function') return null;
+    let allGroups = [];
+    let allTabs = [];
+    try {
+      [allGroups, allTabs] = await Promise.all([
+        chrome.tabGroups.query({}),
+        chrome.tabs.query({})
+      ]);
+    } catch {
+      return null;
+    }
+
+    const [localStored, sessionStored, spacesState] = await Promise.all([
+      chrome.storage.local.get({
+        [FOLDER_PARENT_KEY]: {},
+        [GROUP_SPACES_KEY]: {},
+        [FOLDER_ICONS_KEY]: {},
+        [COLLAPSED_FOLDERS_KEY]: [],
+        [FOLDER_SNAPSHOT_KEY]: []
+      }),
+      chrome.storage.session.get({ [GROUP_UID_MAP_KEY]: {} }),
+      getSpacesState()
+    ]);
+
+    const folderParents = { ...(localStored[FOLDER_PARENT_KEY] || {}) };
+    const groupSpaces = { ...(localStored[GROUP_SPACES_KEY] || {}) };
+    const folderIcons = { ...(localStored[FOLDER_ICONS_KEY] || {}) };
+    const collapsedSet = new Set(
+      Array.isArray(localStored[COLLAPSED_FOLDERS_KEY]) ? localStored[COLLAPSED_FOLDERS_KEY] : []
+    );
+    let snapshot = Array.isArray(localStored[FOLDER_SNAPSHOT_KEY])
+      ? localStored[FOLDER_SNAPSHOT_KEY].map((r) => ({ ...r }))
+      : [];
+    const groupUidMap = { ...(sessionStored[GROUP_UID_MAP_KEY] || {}) };
+    const validSpaceIds = new Set(spacesState.spaces.map((s) => s.id));
+    const defaultSpaceId = spacesState.spaces[0]?.id || 'default';
+
+    // Seed from chrome.storage.sync backup if local snapshot was cleared (e.g. reinstall)
+    if (snapshot.length === 0) {
+      try {
+        const syncData = await chrome.storage.sync.get({ [FOLDER_SYNC_BACKUP_KEY]: [] });
+        const backup = syncData[FOLDER_SYNC_BACKUP_KEY];
+        if (Array.isArray(backup) && backup.length > 0) {
+          snapshot = backup.map((b) => ({
+            uid: b.u || `fld-sync-${Math.random().toString(36).slice(2, 8)}`,
+            lastGroupId: -1,
+            title: b.t || 'Folder',
+            color: b.c || 'grey',
+            parentUid: b.pu || null,
+            parentTitle: b.pt || null,
+            parentColor: b.pc || null,
+            icon: b.i || '',
+            spaceId: b.s || defaultSpaceId,
+            collapsed: Boolean(b.k),
+            tabUrls: Array.isArray(b.urls) ? b.urls : [],
+            updatedAt: Date.now()
+          }));
+        }
+      } catch {
+        // Ignore sync read errors
+      }
+    }
+
+    // Handle explicit deletion of a folder (e.g., DIA_DELETE_FOLDER or manual ungroup in open window)
+    if (Number.isInteger(options.removedGroupId) && options.removedGroupId >= 0) {
+      const remKey = String(options.removedGroupId);
+      const removedUid = groupUidMap[remKey] || snapshot.find((r) => r.lastGroupId === options.removedGroupId)?.uid || null;
+      delete groupUidMap[remKey];
+      delete folderParents[remKey];
+      for (const [childKey, parentId] of Object.entries(folderParents)) {
+        if (Number(parentId) === options.removedGroupId) delete folderParents[childKey];
+      }
+      delete groupSpaces[remKey];
+      delete folderIcons[remKey];
+      collapsedSet.delete(`group-${options.removedGroupId}`);
+      if (removedUid) {
+        snapshot = snapshot.filter((r) => r.uid !== removedUid);
+        for (const r of snapshot) {
+          if (r.parentUid === removedUid) {
+            r.parentUid = null;
+            r.parentTitle = null;
+            r.parentColor = null;
+          }
+        }
+      }
+    }
+
+    if (allGroups.length === 0) {
+      if (options.removedGroupId !== undefined) {
+        await Promise.all([
+          chrome.storage.local.set({
+            [FOLDER_PARENT_KEY]: folderParents,
+            [GROUP_SPACES_KEY]: groupSpaces,
+            [FOLDER_ICONS_KEY]: folderIcons,
+            [COLLAPSED_FOLDERS_KEY]: Array.from(collapsedSet),
+            [FOLDER_SNAPSHOT_KEY]: snapshot
+          }),
+          chrome.storage.session.set({ [GROUP_UID_MAP_KEY]: groupUidMap })
+        ]);
+        scheduleSyncFolderBackup(snapshot);
+      }
+      return { folderParents, groupSpaces, folderIcons, collapsedFolders: Array.from(collapsedSet) };
+    }
+
+    const tabsByGroup = new Map();
+    for (const t of allTabs) {
+      if (t.groupId !== undefined && t.groupId >= 0) {
+        if (!tabsByGroup.has(t.groupId)) tabsByGroup.set(t.groupId, []);
+        tabsByGroup.get(t.groupId).push(t);
+      }
+    }
+
+    const liveGroups = allGroups.map((g) => {
+      const gTabs = (tabsByGroup.get(g.id) || []).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+      const tabUrls = gTabs
+        .map((t) => normalizeUrlForMatch(t.url))
+        .filter(Boolean)
+        .slice(0, 20);
+      return {
+        id: g.id,
+        windowId: g.windowId,
+        title: (g.title || 'Folder').trim() || 'Folder',
+        color: g.color || 'grey',
+        collapsed: Boolean(g.collapsed),
+        tabUrls
+      };
+    });
+
+    const liveGroupIds = new Set(liveGroups.map((g) => g.id));
+    const snapshotByUid = new Map(snapshot.map((r) => [r.uid, r]));
+    const claimedUids = new Set();
+    const unmatchedGroups = [];
+    let needsRemap = false;
+
+    for (const lg of liveGroups) {
+      const mappedUid = groupUidMap[String(lg.id)];
+      if (mappedUid && snapshotByUid.has(mappedUid) && !claimedUids.has(mappedUid)) {
+        claimedUids.add(mappedUid);
+      } else {
+        needsRemap = true;
+        unmatchedGroups.push(lg);
+      }
+    }
+
+    let groupsToSyncNativeCollapse = [];
+    // Score and match any unmapped live groups against saved snapshot records
+    const matchedFromSnapshotIds = new Set();
+    if (unmatchedGroups.length > 0) {
+      const candidatePairs = [];
+      for (const lg of unmatchedGroups) {
+        const lgTitleLower = lg.title.toLowerCase();
+        const lgUrlSet = new Set(lg.tabUrls);
+        for (const rec of snapshot) {
+          if (claimedUids.has(rec.uid)) continue;
+          let score = 0;
+          const recTitleLower = String(rec.title || 'Folder').trim().toLowerCase();
+          const recUrls = Array.isArray(rec.tabUrls) ? rec.tabUrls : [];
+          let urlMatches = 0;
+          for (const u of recUrls) {
+            if (lgUrlSet.has(u)) urlMatches++;
+          }
+          if (lgTitleLower === recTitleLower) {
+            score += lg.color === rec.color ? 120 : 85;
+            if (rec.lastGroupId === lg.id) score += 200;
+          }
+          if (urlMatches > 0) {
+            score += urlMatches * 30;
+            if (recUrls.length > 0 && urlMatches / recUrls.length >= 0.5) {
+              score += 45;
+            }
+          }
+          if (score >= 60) {
+            candidatePairs.push({ lg, rec, score });
+          }
+        }
+      }
+
+      const groupsToCollapseNatively = [];
+      candidatePairs.sort((a, b) => b.score - a.score);
+      for (const { lg, rec } of candidatePairs) {
+        if (matchedFromSnapshotIds.has(lg.id) || claimedUids.has(rec.uid)) continue;
+        matchedFromSnapshotIds.add(lg.id);
+        claimedUids.add(rec.uid);
+        groupUidMap[String(lg.id)] = rec.uid;
+
+        // Restore custom icon, Space, and collapsed state from snapshot (authoritative on new groupIds)
+        const gKey = String(lg.id);
+        if (rec.icon) folderIcons[gKey] = rec.icon;
+        else if (rec.lastGroupId !== lg.id) delete folderIcons[gKey];
+
+        if (rec.spaceId && validSpaceIds.has(rec.spaceId)) {
+          groupSpaces[gKey] = rec.spaceId;
+        }
+        const groupHasActiveTab = (tabsByGroup.get(lg.id) || []).some((t) => t.active);
+        if (rec.collapsed || lg.collapsed) {
+          collapsedSet.add(`group-${lg.id}`);
+          if (rec.collapsed && !lg.collapsed && !groupHasActiveTab) {
+            groupsToCollapseNatively.push(lg.id);
+          }
+        } else {
+          collapsedSet.delete(`group-${lg.id}`);
+        }
+      }
+
+      groupsToSyncNativeCollapse = groupsToCollapseNatively;
+      // Assign fresh UIDs to genuinely new or pre-existing groups not in snapshot
+      for (const lg of unmatchedGroups) {
+        if (matchedFromSnapshotIds.has(lg.id)) continue;
+        const newUid = `fld-${Date.now()}-${lg.id}-${Math.random().toString(36).slice(2, 7)}`;
+        groupUidMap[String(lg.id)] = newUid;
+        claimedUids.add(newUid);
+        if (lg.collapsed) {
+          collapsedSet.add(`group-${lg.id}`);
+        }
+        const rec = {
+          uid: newUid,
+          lastGroupId: lg.id,
+          title: lg.title,
+          color: lg.color,
+          tabUrls: lg.tabUrls,
+          parentUid: null,
+          parentTitle: null,
+          parentColor: null,
+          icon: folderIcons[String(lg.id)] || '',
+          spaceId: groupSpaces[String(lg.id)] || defaultSpaceId,
+          collapsed: collapsedSet.has(`group-${lg.id}`) || lg.collapsed,
+          updatedAt: Date.now()
+        };
+        snapshot.push(rec);
+        snapshotByUid.set(newUid, rec);
+      }
+    }
+
+    // Build reverse lookup: uid -> live group
+    const liveGroupByUid = new Map();
+    const liveGroupById = new Map();
+    for (const lg of liveGroups) {
+      liveGroupById.set(lg.id, lg);
+      const uid = groupUidMap[String(lg.id)];
+      if (uid) liveGroupByUid.set(uid, lg);
+    }
+
+    // Restore parentGroupId relationships when groupIds changed or when remapping
+    if (needsRemap) {
+      // Clear stale numeric parent links on newly remapped groups first so reused groupIds never collide
+      for (const lg of unmatchedGroups) {
+        if (matchedFromSnapshotIds.has(lg.id)) {
+          const rec = snapshotByUid.get(groupUidMap[String(lg.id)]);
+          if (!rec || rec.lastGroupId !== lg.id) {
+            delete folderParents[String(lg.id)];
+          }
+        }
+      }
+
+      for (const lg of liveGroups) {
+        const gKey = String(lg.id);
+        const isRemapped = matchedFromSnapshotIds.has(lg.id);
+        const existingParentId = Number(folderParents[gKey] ?? -1);
+        if (!isRemapped && existingParentId >= 0 && liveGroupIds.has(existingParentId) && existingParentId !== lg.id) {
+          continue;
+        }
+        const uid = groupUidMap[gKey];
+        const rec = uid ? snapshotByUid.get(uid) : null;
+        if (!rec) continue;
+
+        let targetParentGroup = null;
+        if (rec.parentUid && liveGroupByUid.has(rec.parentUid)) {
+          const candidate = liveGroupByUid.get(rec.parentUid);
+          if (candidate.windowId === lg.windowId && candidate.id !== lg.id) {
+            targetParentGroup = candidate;
+          }
+        }
+        if (!targetParentGroup && rec.parentTitle) {
+          const pTitleLower = String(rec.parentTitle).trim().toLowerCase();
+          targetParentGroup =
+            liveGroups.find(
+              (cand) =>
+                cand.windowId === lg.windowId &&
+                cand.id !== lg.id &&
+                cand.title.toLowerCase() === pTitleLower &&
+                (!rec.parentColor || cand.color === rec.parentColor)
+            ) ||
+            liveGroups.find(
+              (cand) =>
+                cand.windowId === lg.windowId &&
+                cand.id !== lg.id &&
+                cand.title.toLowerCase() === pTitleLower
+            ) ||
+            null;
+        }
+
+        if (targetParentGroup) {
+          // Guard against cycles
+          let ancestor = targetParentGroup.id;
+          const seen = new Set([lg.id]);
+          let cyclic = false;
+          while (ancestor >= 0) {
+            if (seen.has(ancestor)) { cyclic = true; break; }
+            seen.add(ancestor);
+            ancestor = Number(folderParents[String(ancestor)] ?? -1);
+          }
+          if (!cyclic) {
+            folderParents[gKey] = targetParentGroup.id;
+          }
+        } else if (isRemapped || (existingParentId >= 0 && !liveGroupIds.has(existingParentId))) {
+          delete folderParents[gKey];
+        }
+      }
+    }
+
+    // Clean up stale numeric keys that are no longer live (snapshot preserves their history)
+    for (const k of Object.keys(folderParents)) {
+      const childId = Number(k);
+      const parentId = Number(folderParents[k]);
+      if (!liveGroupIds.has(childId) || !liveGroupIds.has(parentId) || childId === parentId) {
+        delete folderParents[k];
+      }
+    }
+    for (const k of Object.keys(groupSpaces)) {
+      if (!liveGroupIds.has(Number(k))) delete groupSpaces[k];
+    }
+    for (const k of Object.keys(folderIcons)) {
+      if (!liveGroupIds.has(Number(k))) delete folderIcons[k];
+    }
+    for (const k of Array.from(collapsedSet)) {
+      const m = /^group-(\d+)$/.exec(k);
+      if (m && !liveGroupIds.has(Number(m[1]))) collapsedSet.delete(k);
+    }
+    for (const k of Object.keys(groupUidMap)) {
+      if (!liveGroupIds.has(Number(k))) delete groupUidMap[k];
+    }
+
+    // Refresh snapshot records from authoritative live state
+    const now = Date.now();
+    for (const lg of liveGroups) {
+      const gKey = String(lg.id);
+      const uid = groupUidMap[gKey];
+      let rec = snapshotByUid.get(uid);
+      if (!rec) {
+        rec = { uid };
+        snapshot.push(rec);
+        snapshotByUid.set(uid, rec);
+      }
+      const parentGroupId = Number(folderParents[gKey] ?? -1);
+      const parentLg = parentGroupId >= 0 ? liveGroupById.get(parentGroupId) : null;
+      const parentUid = parentGroupId >= 0 ? (groupUidMap[String(parentGroupId)] || null) : null;
+
+      rec.lastGroupId = lg.id;
+      rec.title = lg.title;
+      rec.color = lg.color;
+      if (lg.tabUrls.length > 0) rec.tabUrls = lg.tabUrls;
+      rec.parentUid = parentUid;
+      rec.parentTitle = parentLg ? parentLg.title : null;
+      rec.parentColor = parentLg ? parentLg.color : null;
+      rec.icon = folderIcons[gKey] || '';
+      rec.spaceId = groupSpaces[gKey] || defaultSpaceId;
+      rec.collapsed = collapsedSet.has(`group-${lg.id}`);
+      rec.updatedAt = now;
+    }
+
+    // Keep live folders + up to 40 most recent historical folders (for closed-window restore)
+    snapshot.sort((a, b) => {
+      const aLive = claimedUids.has(a.uid) ? 1 : 0;
+      const bLive = claimedUids.has(b.uid) ? 1 : 0;
+      if (aLive !== bLive) return bLive - aLive;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+    snapshot = snapshot.slice(0, Math.max(liveGroups.length + 30, 60));
+
+    await Promise.all([
+      chrome.storage.local.set({
+        [FOLDER_PARENT_KEY]: folderParents,
+        [GROUP_SPACES_KEY]: groupSpaces,
+        [FOLDER_ICONS_KEY]: folderIcons,
+        [COLLAPSED_FOLDERS_KEY]: Array.from(collapsedSet),
+        [FOLDER_SNAPSHOT_KEY]: snapshot
+      }),
+      chrome.storage.session.set({ [GROUP_UID_MAP_KEY]: groupUidMap })
+    ]);
+    if (groupsToSyncNativeCollapse.length > 0 && chrome.tabGroups?.update) {
+      for (const gid of groupsToSyncNativeCollapse) {
+        suppressedNativeGroupUpdates.set(gid, Date.now());
+        await chrome.tabGroups.update(gid, { collapsed: true }).catch(() => {});
+      }
+    }
+    scheduleSyncFolderBackup(snapshot);
+
+    return { folderParents, groupSpaces, folderIcons, collapsedFolders: Array.from(collapsedSet) };
+  };
+
+  folderSyncQueue = folderSyncQueue.then(run, run);
+  return folderSyncQueue;
 }
 
 const SPACE_SHAPES = ['circle', 'square', 'triangle', 'diamond', 'hexagon', 'star'];
@@ -252,40 +699,153 @@ function isInjectableUrl(url) {
   return url.startsWith('http://') || url.startsWith('https://');
 }
 
-async function ensureTabInjected(tabId, url) {
-  if (!tabId || !isInjectableUrl(url)) return false;
-  try {
-    await chrome.scripting.insertCSS({
-      target: { tabId },
-      files: ['styles/dia-frame.css']
-    });
-  } catch {
-    // CSS already injected or restricted page
+function isRestrictedWebUrl(url) {
+  if (!url) return false;
+  return /^https?:\/\/(chromewebstore\.google\.com|chrome\.google\.com\/webstore)(\/|$)/i.test(url);
+}
+
+function isMessageableExtensionPage(url) {
+  if (!url || !chrome.runtime?.getURL) return false;
+  return url.startsWith(chrome.runtime.getURL('newtab/'));
+}
+
+const inFlightInjections = new Map();
+const lastAutoReloadByTab = new Map();
+const suppressedNativeGroupUpdates = new Map();
+
+async function ensureTabInjectedWithDetail(tabId, url) {
+  if (!tabId || !isInjectableUrl(url)) return { ok: false, restricted: true };
+  if (isRestrictedWebUrl(url)) return { ok: false, restricted: true };
+
+  if (inFlightInjections.has(tabId)) {
+    return inFlightInjections.get(tabId);
   }
 
+  const job = (async () => {
+    try {
+      await chrome.scripting.insertCSS({
+        target: { tabId },
+        files: ['styles/dia-frame.css']
+      });
+    } catch {
+      // CSS already injected or restricted page
+    }
+
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: ['content/fullscreen-frame.js', 'content/command-palette.js']
+      });
+      return { ok: true, restricted: false };
+    } catch (err) {
+      const msg = String(err || '');
+      const restricted = /cannot access|extensions gallery|extensionssettings policy/i.test(msg);
+      return { ok: false, restricted, error: msg };
+    }
+  })().finally(() => {
+    inFlightInjections.delete(tabId);
+  });
+
+  inFlightInjections.set(tabId, job);
+  return job;
+}
+
+async function ensureTabInjected(tabId, url) {
+  const res = await ensureTabInjectedWithDetail(tabId, url);
+  return res.ok;
+}
+
+async function ensureTabGroupExpandedForActiveTab(tab) {
+  if (!tab || !(tab.groupId >= 0) || !chrome.tabGroups?.get || !chrome.tabGroups?.update) return;
   try {
-    await chrome.scripting.executeScript({
-      target: { tabId },
-      files: ['content/fullscreen-frame.js', 'content/command-palette.js']
-    });
-    return true;
+    const grp = await chrome.tabGroups.get(tab.groupId);
+    if (grp && grp.collapsed) {
+      suppressedNativeGroupUpdates.set(tab.groupId, Date.now());
+      await chrome.tabGroups.update(tab.groupId, { collapsed: false });
+    }
   } catch {
-    return false;
+    // Ignore unsupported group lookup
   }
 }
 
-async function injectIntoAllOpenTabs() {
+async function reloadUnresponsiveTab(tabId, targetUrl) {
+  if (!Number.isInteger(tabId)) return false;
+  const now = Date.now();
+  const lastAt = lastAutoReloadByTab.get(tabId) || 0;
+  if (now - lastAt < 15000) return false;
+  lastAutoReloadByTab.set(tabId, now);
+
+  try {
+    if (typeof chrome.tabs.reload === 'function') {
+      await chrome.tabs.reload(tabId);
+      return true;
+    }
+  } catch {
+    // Fall through to URL update if reload fails on uncommitted session entry
+  }
+
+  if (targetUrl && isInjectableUrl(targetUrl)) {
+    try {
+      await chrome.tabs.update(tabId, { url: targetUrl });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+async function injectIntoAllOpenTabs(targetWindowId = null) {
   try {
     const { enabled = false } = await chrome.storage.sync.get({ enabled: false });
     if (!enabled || !await isArcflowActive()) return;
-    const tabs = await chrome.tabs.query({});
-    for (const tab of tabs) {
-      if (tab.id && isInjectableUrl(tab.url)) {
-        await ensureTabInjected(tab.id, tab.url);
+    // Only inject into currently active tabs upfront so dozens of sleeping/unopened
+    // folder tabs are never woken simultaneously (avoiding renderer OOM/eviction).
+    // Background tabs are injected on-demand in <15ms when activated.
+    const query = Number.isInteger(targetWindowId)
+      ? { windowId: targetWindowId, active: true }
+      : { active: true };
+    const activeTabs = await chrome.tabs.query(query);
+    for (const tab of activeTabs) {
+      const url = tab.url || tab.pendingUrl || '';
+      if (tab.id && !tab.discarded && tab.status !== 'unloaded' && isInjectableUrl(url)) {
+        await ensureTabInjected(tab.id, url);
+        if (Number.isInteger(tab.windowId)) {
+          await notifyWindowMode(tab.id, tab.windowId).catch(() => {});
+        }
       }
     }
   } catch {
     // Ignore errors during startup enumeration
+  }
+}
+
+async function initializeOrRestoreSession() {
+  try {
+    await reconcileFolderMetadata().catch(() => null);
+    const active = await isArcflowActive();
+    if (active) {
+      await injectIntoAllOpenTabs();
+      await broadcastTabsUpdated(null, { immediate: true });
+    } else {
+      // If browser restarted into non-fullscreen windows, keep popup state clean
+      const { enabled = false } = await chrome.storage.sync.get({ enabled: false });
+      if (enabled) {
+        let anyFullscreen = false;
+        try {
+          const wins = await chrome.windows.getAll({ populate: false });
+          anyFullscreen = wins.some((w) => w.type === 'normal' && w.state === 'fullscreen');
+        } catch {
+          // Ignore
+        }
+        if (!anyFullscreen) {
+          await chrome.storage.sync.set({ enabled: false }).catch(() => {});
+          await chrome.storage.local.set({ enabled: false, [EXPLICIT_ACTIVE_KEY]: false }).catch(() => {});
+        }
+      }
+    }
+  } catch {
+    // Ignore startup errors
   }
 }
 
@@ -308,8 +868,15 @@ chrome.runtime.onInstalled.addListener(async () => {
     console.error('[Arcflow] Failed to initialize settings:', err);
   }
 
-  await injectIntoAllOpenTabs();
+  await initializeOrRestoreSession();
 });
+
+chrome.runtime.onStartup?.addListener(() => {
+  void initializeOrRestoreSession();
+});
+
+// Also reconcile folders whenever the MV3 service worker wakes up
+void reconcileFolderMetadata().catch(() => null);
 
 async function sendToTabWithInjectionFallback(tab, payload) {
   if (!tab || !tab.id) return false;
@@ -350,22 +917,136 @@ async function toggleFramelessWindow(sourceTab) {
 
 async function isArcflowActive() {
   const { arcflowActivated } = await chrome.storage.session.get('arcflowActivated');
-  return arcflowActivated === true;
+  if (arcflowActivated === true) return true;
+
+  // Recover seamlessly after extension reload/re-enable or MV3 wake-up ONLY when
+  // the user had explicitly activated Arcflow and a normal window is still in fullscreen.
+  try {
+    const [{ enabled = false }, localState] = await Promise.all([
+      chrome.storage.sync.get({ enabled: false }),
+      chrome.storage.local.get({ [EXPLICIT_ACTIVE_KEY]: false })
+    ]);
+    if (!enabled || !localState[EXPLICIT_ACTIVE_KEY]) return false;
+    if (chrome.windows && typeof chrome.windows.getAll === 'function') {
+      const wins = await chrome.windows.getAll({ populate: false });
+      const fsWin = wins.find((w) => w.type === 'normal' && w.state === 'fullscreen');
+      if (fsWin) {
+        await chrome.storage.session.set({
+          arcflowActivated: true,
+          arcFullscreenWindowId: fsWin.id
+        });
+        return true;
+      }
+    }
+  } catch {
+    // Ignore window lookup errors
+  }
+  return false;
 }
 
 async function notifyWindowMode(tabId, windowId, extra = {}) {
+  if (!tabId || !windowId) return;
   try {
     const win = await chrome.windows.get(windowId);
-    await chrome.tabs.sendMessage(tabId, {
+    const activeFs = win.state === 'fullscreen' && await isArcflowActive();
+    const payload = {
       type: 'DIA_WINDOW_STATE_CHANGED',
-      isFullscreen: win.state === 'fullscreen' && await isArcflowActive(),
+      isFullscreen: activeFs,
       isFrameless: win.type === 'popup',
       windowState: win.state,
       windowType: win.type,
       ...extra
-    });
+    };
+    try {
+      const ack = await chrome.tabs.sendMessage(tabId, payload);
+      if (ack && ack.ok) return;
+    } catch {
+      // Content script not running or renderer dead/unloaded — handle below
+    }
+
+    if (!activeFs && win.type !== 'popup') return;
+
+    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    if (!tab) return;
+    if (tab.active) {
+      await ensureTabGroupExpandedForActiveTab(tab);
+    }
+
+    const tabUrl = tab.url || tab.pendingUrl || '';
+    if (isMessageableExtensionPage(tabUrl)) {
+      await chrome.tabs.sendMessage(tabId, payload).catch(() => {});
+      return;
+    }
+    if (!isInjectableUrl(tabUrl) || isRestrictedWebUrl(tabUrl)) return;
+
+    // If an active old/hibernated tab is discarded or unloaded, give Chrome 180ms to start its
+    // native restore load; if it remains stuck unloaded/discarded, force a clean reload.
+    if (tab.active) {
+      if (tab.discarded || tab.status === 'unloaded') {
+        setTimeout(async () => {
+          const recheck = await chrome.tabs.get(tabId).catch(() => null);
+          if (!recheck || !recheck.active) return;
+          if (recheck.discarded || recheck.status === 'unloaded') {
+            await reloadUnresponsiveTab(tabId, recheck.url || recheck.pendingUrl || tabUrl);
+          } else if (recheck.status === 'complete') {
+            void notifyWindowMode(tabId, windowId);
+          }
+        }, 180);
+        return;
+      }
+      const frame = await chrome.webNavigation?.getFrame?.({ tabId, frameId: 0 }).catch(() => null);
+      if (frame?.errorOccurred) {
+        await reloadUnresponsiveTab(tabId, tabUrl);
+        return;
+      }
+    } else if (tab.discarded || tab.status === 'unloaded') {
+      return;
+    }
+
+    const inj = await ensureTabInjectedWithDetail(tabId, tabUrl);
+    if (inj.ok) {
+      await chrome.tabs.sendMessage(tabId, payload).catch(() => {});
+      const sbPayload = await buildSidebarPayload(tabId, windowId);
+      await chrome.tabs.sendMessage(tabId, {
+        type: 'DIA_TABS_UPDATED',
+        ...sbPayload
+      }).catch(() => {});
+      return;
+    }
+
+    // If injection failed on a non-restricted active tab (e.g. macOS killed/evicted renderer after days
+    // of inactivity, causing the blank dark-slate screen), force a clean reload so Chrome spawns a live renderer.
+    if (tab.active && !inj.restricted) {
+      const latest = await chrome.tabs.get(tabId).catch(() => null);
+      if (latest && latest.active) {
+        if (latest.status !== 'loading') {
+          await reloadUnresponsiveTab(tabId, latest.url || latest.pendingUrl || tabUrl);
+        } else {
+          // Tab is mid-wake loading; verify again once headers have had a moment to commit
+          setTimeout(async () => {
+            const checkTab = await chrome.tabs.get(tabId).catch(() => null);
+            if (!checkTab || !checkTab.active) return;
+            try {
+              const ping = await chrome.tabs.sendMessage(tabId, { type: 'DIA_PING' });
+              if (ping?.ok) return;
+            } catch {
+              // Still not reachable
+            }
+            const retryUrl = checkTab.url || checkTab.pendingUrl || tabUrl;
+            const retryInj = await ensureTabInjectedWithDetail(tabId, retryUrl);
+            if (retryInj.ok) {
+              await chrome.tabs.sendMessage(tabId, payload).catch(() => {});
+              const sbPayload = await buildSidebarPayload(tabId, windowId);
+              await chrome.tabs.sendMessage(tabId, { type: 'DIA_TABS_UPDATED', ...sbPayload }).catch(() => {});
+            } else if (!retryInj.restricted && checkTab.status !== 'loading') {
+              await reloadUnresponsiveTab(tabId, retryUrl);
+            }
+          }, 900);
+        }
+      }
+    }
   } catch {
-    // The new document may not have installed its content script yet.
+    // Window or tab may have closed
   }
 }
 
@@ -470,14 +1151,27 @@ function buildSharedProjectMap(tabs) {
 
 async function groupTabsByDomain(windowId) {
   try {
-    const tabs = await chrome.tabs.query(windowId ? { windowId } : { currentWindow: true });
-    const unpinned = tabs.filter((t) => !t.pinned && t.id && isInjectableUrl(t.url));
-    if (unpinned.length === 0) {
-      return { ok: true, groupsCreated: 0, tabsGrouped: 0, message: 'No loose web tabs to group.' };
+    const targetQuery = windowId ? { windowId } : { currentWindow: true };
+    const tabs = await chrome.tabs.query(targetQuery);
+    const loose = tabs.filter((t) => !t.pinned && (t.groupId == null || t.groupId < 0) && t.id && isInjectableUrl(t.url));
+    if (loose.length === 0) {
+      return { ok: true, groupsCreated: 0, tabsGrouped: 0, message: 'No loose ungrouped tabs to group.' };
+    }
+
+    const existingGroupsByTitle = new Map();
+    if (chrome.tabGroups && typeof chrome.tabGroups.query === 'function') {
+      try {
+        const existingGroups = await chrome.tabGroups.query(windowId ? { windowId } : {});
+        for (const g of existingGroups) {
+          if (g.title) existingGroupsByTitle.set(g.title.trim().toLowerCase(), g.id);
+        }
+      } catch {
+        // Ignore
+      }
     }
 
     const byDomain = new Map();
-    for (const tab of unpinned) {
+    for (const tab of loose) {
       const label = extractDomainLabel(tab.url);
       if (!byDomain.has(label)) byDomain.set(label, []);
       byDomain.get(label).push(tab.id);
@@ -489,8 +1183,12 @@ async function groupTabsByDomain(windowId) {
 
     for (const [domainLabel, tabIds] of byDomain.entries()) {
       if (tabIds.length < 1) continue;
-      // Group domains with 2+ tabs, or all domains if fewer than 4 total domains
-      if (tabIds.length >= 2 || byDomain.size <= 4) {
+      const existingGroupId = existingGroupsByTitle.get(domainLabel.toLowerCase());
+      if (existingGroupId !== undefined) {
+        await chrome.tabs.group({ groupId: existingGroupId, tabIds });
+        tabsGrouped += tabIds.length;
+        groupsCreated++;
+      } else if (tabIds.length >= 2 || byDomain.size <= 4) {
         const groupId = await chrome.tabs.group({ tabIds });
         if (chrome.tabGroups && typeof chrome.tabGroups.update === 'function') {
           await chrome.tabGroups.update(groupId, {
@@ -504,6 +1202,7 @@ async function groupTabsByDomain(windowId) {
       }
     }
 
+    await reconcileFolderMetadata().catch(() => null);
     const message =
       groupsCreated > 0
         ? `Grouped ${tabsGrouped} tab${tabsGrouped === 1 ? '' : 's'} into ${groupsCreated} domain group${groupsCreated === 1 ? '' : 's'}`
@@ -516,10 +1215,19 @@ async function groupTabsByDomain(windowId) {
 
 async function tidyTabsBySubject(windowId) {
   try {
-    const allTabs = await getEnrichedOpenTabs(Number.isInteger(windowId) ? windowId : null);
-    const unpinned = allTabs.filter((t) => !t.pinned && t.id);
+    const scopedWinId = Number.isInteger(windowId) ? windowId : null;
+    const allTabs = await getEnrichedOpenTabs(scopedWinId);
+    // Only organize loose ungrouped tabs so existing folders & nested structures are never overwritten
+    const unpinned = allTabs.filter((t) => !t.pinned && (t.groupId == null || t.groupId < 0) && t.id);
     if (unpinned.length === 0) {
-      return { ok: true, groupsCreated: 0, tabsGrouped: 0, message: 'There are no loose tabs to tidy.' };
+      return { ok: true, groupsCreated: 0, tabsGrouped: 0, message: 'All tabs are already organized into folders.' };
+    }
+
+    const existingGroupsByKey = new Map();
+    for (const t of allTabs) {
+      if (t.groupId >= 0 && t.groupTitle) {
+        existingGroupsByKey.set(`${t.windowId}:${t.groupTitle.trim().toLowerCase()}`, t.groupId);
+      }
     }
 
     const sharedProjectMap = buildSharedProjectMap(unpinned);
@@ -527,7 +1235,7 @@ async function tidyTabsBySubject(windowId) {
     for (const tab of unpinned) {
       const subject = classifyTabIntentProject(tab, sharedProjectMap);
       const key = `${tab.windowId}:${subject}`;
-      if (!bySubject.has(key)) bySubject.set(key, { subject, tabIds: [] });
+      if (!bySubject.has(key)) bySubject.set(key, { windowId: tab.windowId, subject, tabIds: [] });
       bySubject.get(key).tabIds.push(tab.id);
     }
 
@@ -535,13 +1243,15 @@ async function tidyTabsBySubject(windowId) {
     let tabsGrouped = 0;
     let colorIdx = 0;
 
-    for (const { subject, tabIds } of bySubject.values()) {
+    for (const { windowId: tabWinId, subject, tabIds } of bySubject.values()) {
       if (tabIds.length === 0) continue;
-      const color = TAB_GROUP_COLORS[colorIdx % TAB_GROUP_COLORS.length];
-      colorIdx++;
-
-      if (tabIds.length > 0) {
-        try {
+      const existingGroupId = existingGroupsByKey.get(`${tabWinId}:${subject.trim().toLowerCase()}`);
+      try {
+        if (existingGroupId !== undefined) {
+          await chrome.tabs.group({ groupId: existingGroupId, tabIds });
+        } else {
+          const color = TAB_GROUP_COLORS[colorIdx % TAB_GROUP_COLORS.length];
+          colorIdx++;
           const groupId = await chrome.tabs.group({ tabIds });
           if (chrome.tabGroups && typeof chrome.tabGroups.update === 'function') {
             await chrome.tabGroups.update(groupId, {
@@ -549,18 +1259,18 @@ async function tidyTabsBySubject(windowId) {
               color
             });
           }
-        } catch {
-          continue;
         }
+        groupsCreated++;
+        tabsGrouped += tabIds.length;
+      } catch {
+        continue;
       }
-
-      groupsCreated++;
-      tabsGrouped += tabIds.length;
     }
 
+    await reconcileFolderMetadata().catch(() => null);
     const message =
       groupsCreated > 0
-        ? `Organized ${tabsGrouped} tab${tabsGrouped === 1 ? '' : 's'} into ${groupsCreated} smart folder${groupsCreated === 1 ? '' : 's'}`
+        ? `Organized ${tabsGrouped} loose tab${tabsGrouped === 1 ? '' : 's'} into ${groupsCreated} smart folder${groupsCreated === 1 ? '' : 's'}`
         : 'No tabs clearly belonged together.';
     return { ok: true, groupsCreated, tabsGrouped, message };
   } catch (err) {
@@ -569,6 +1279,9 @@ async function tidyTabsBySubject(windowId) {
 }
 
 async function getEnrichedOpenTabs(windowId = null) {
+  // Reconcile folder IDs, nesting, icons, and Spaces first so restarts/re-enables never drop hierarchy
+  await reconcileFolderMetadata().catch(() => null);
+
   const scopedWindowId = Number.isInteger(windowId) ? windowId : null;
   const tabs = await chrome.tabs.query(scopedWindowId !== null ? { windowId: scopedWindowId } : {});
   tabs.sort((a, b) => {
@@ -584,7 +1297,8 @@ async function getEnrichedOpenTabs(windowId = null) {
       [GROUP_SPACES_KEY]: {},
       [PINNED_ORIGINS_KEY]: {},
       [CUSTOM_TITLES_KEY]: {},
-      [FOLDER_ICONS_KEY]: {}
+      [FOLDER_ICONS_KEY]: {},
+      [TAB_META_SNAPSHOT_KEY]: {}
     }),
     chrome.storage.session.get(RECENT_TABS_KEY),
     getSpacesState()
@@ -595,7 +1309,9 @@ async function getEnrichedOpenTabs(windowId = null) {
   const pinnedOrigins = storedMeta[PINNED_ORIGINS_KEY] || {};
   const customTitles = storedMeta[CUSTOM_TITLES_KEY] || {};
   const folderIcons = storedMeta[FOLDER_ICONS_KEY] || {};
+  const tabMetaByUrl = storedMeta[TAB_META_SNAPSHOT_KEY] || {};
   const recentByWindow = recentStored[RECENT_TABS_KEY] || {};
+  const validSpaceIds = new Set(spacesState.spaces.map((s) => s.id));
   const defaultSpaceId = spacesState.spaces[0]?.id || 'default';
   const groupMap = new Map();
   if (chrome.tabGroups && typeof chrome.tabGroups.query === 'function') {
@@ -609,36 +1325,72 @@ async function getEnrichedOpenTabs(windowId = null) {
     }
   }
 
-  let originsDirty = false;
+  let metaDirty = false;
   const enriched = [];
 
   for (const t of tabs) {
+    const tKey = String(t.id);
+    const normUrl = normalizeUrlForMatch(t.url);
+    const savedTabMeta = normUrl ? tabMetaByUrl[normUrl] : null;
+
+    // Restore per-tab custom title, pinned origin, and Space after browser restart (new tabIds)
+    if (!customTitles[tKey] && savedTabMeta?.customTitle) {
+      customTitles[tKey] = savedTabMeta.customTitle;
+      metaDirty = true;
+    }
+    if (t.pinned) {
+      if (!pinnedOrigins[tKey]) {
+        pinnedOrigins[tKey] = savedTabMeta?.pinnedOriginUrl || t.url || '';
+        metaDirty = true;
+      }
+    }
+    if (t.groupId < 0 && !tabSpaces[tKey] && savedTabMeta?.spaceId && validSpaceIds.has(savedTabMeta.spaceId)) {
+      tabSpaces[tKey] = savedTabMeta.spaceId;
+      metaDirty = true;
+    }
+
+    // Keep URL-keyed durable tab metadata fresh
+    if (normUrl && (customTitles[tKey] || t.pinned || (tabSpaces[tKey] && tabSpaces[tKey] !== defaultSpaceId))) {
+      const prev = tabMetaByUrl[normUrl] || {};
+      const nextEntry = {
+        customTitle: customTitles[tKey] || '',
+        pinnedOriginUrl: t.pinned ? (pinnedOrigins[tKey] || t.url || '') : (prev.pinnedOriginUrl || ''),
+        spaceId: tabSpaces[tKey] || prev.spaceId || defaultSpaceId,
+        updatedAt: Date.now()
+      };
+      if (
+        prev.customTitle !== nextEntry.customTitle ||
+        prev.pinnedOriginUrl !== nextEntry.pinnedOriginUrl ||
+        prev.spaceId !== nextEntry.spaceId
+      ) {
+        tabMetaByUrl[normUrl] = nextEntry;
+        metaDirty = true;
+      }
+    }
+
     const groupInfo =
       t.groupId && t.groupId > -1
         ? groupMap.get(t.groupId) || null
         : null;
-    if (t.pinned && t.url && !pinnedOrigins[String(t.id)]) {
-      pinnedOrigins[String(t.id)] = t.url;
-      originsDirty = true;
-    }
-    const assignedSpaceId =
+    const rawSpaceId =
       (t.groupId >= 0 && groupSpaces[String(t.groupId)]) ||
-      tabSpaces[String(t.id)] ||
+      tabSpaces[tKey] ||
       defaultSpaceId;
+    const assignedSpaceId = validSpaceIds.has(rawSpaceId) ? rawSpaceId : defaultSpaceId;
     enriched.push({
       id: t.id,
       windowId: t.windowId,
       index: t.index,
-      title: customTitles[String(t.id)] || t.title || 'Untitled',
+      title: customTitles[tKey] || t.title || 'Untitled',
       originalTitle: t.title || 'Untitled',
-      customTitle: customTitles[String(t.id)] || '',
+      customTitle: customTitles[tKey] || '',
       url: t.url || '',
       favIconUrl: t.favIconUrl || '',
       active: Boolean(t.active),
       status: t.status || 'complete',
       recentIndex: (recentByWindow[String(t.windowId)] || []).indexOf(t.id),
       pinned: Boolean(t.pinned),
-      pinnedOriginUrl: t.pinned ? (pinnedOrigins[String(t.id)] || t.url || '') : '',
+      pinnedOriginUrl: t.pinned ? (pinnedOrigins[tKey] || t.url || '') : '',
       audible: Boolean(t.audible),
       muted: Boolean(t.mutedInfo?.muted),
       groupId: t.groupId ?? -1,
@@ -650,8 +1402,18 @@ async function getEnrichedOpenTabs(windowId = null) {
     });
   }
 
-  if (originsDirty) {
-    chrome.storage.local.set({ [PINNED_ORIGINS_KEY]: pinnedOrigins }).catch(() => {});
+  if (metaDirty) {
+    const entries = Object.entries(tabMetaByUrl);
+    if (entries.length > 300) {
+      entries.sort((a, b) => (b[1]?.updatedAt || 0) - (a[1]?.updatedAt || 0));
+      for (const [urlKey] of entries.slice(300)) delete tabMetaByUrl[urlKey];
+    }
+    chrome.storage.local.set({
+      [PINNED_ORIGINS_KEY]: pinnedOrigins,
+      [CUSTOM_TITLES_KEY]: customTitles,
+      [TAB_SPACES_KEY]: tabSpaces,
+      [TAB_META_SNAPSHOT_KEY]: tabMetaByUrl
+    }).catch(() => {});
   }
 
   return enriched;
@@ -826,28 +1588,16 @@ chrome.windows.onBoundsChanged.addListener(async (win) => {
         'arcflowGlowPendingAt'
       ]);
       await chrome.storage.sync.set({ enabled: false });
-      await chrome.storage.local.set({ enabled: false });
+      await chrome.storage.local.set({ enabled: false, [EXPLICIT_ACTIVE_KEY]: false });
     }
     const activeFullscreen = isFullscreen && await isArcflowActive();
     const glowFresh = Date.now() - Number(session.arcflowGlowPendingAt || 0) < 15000;
     const playFullscreenGlow =
       activeFullscreen && session.arcflowGlowPendingWindowId === win.id && glowFresh;
-    const isFrameless = win.type === 'popup';
     const tabs = await chrome.tabs.query({ active: true, windowId: win.id });
     for (const tab of tabs) {
       if (tab.id) {
-        try {
-          await chrome.tabs.sendMessage(tab.id, {
-            type: 'DIA_WINDOW_STATE_CHANGED',
-            isFullscreen: activeFullscreen,
-            isFrameless,
-            windowState: win.state,
-            windowType: win.type,
-            playFullscreenGlow
-          });
-        } catch {
-          // Restricted page
-        }
+        await notifyWindowMode(tab.id, win.id, { playFullscreenGlow });
       }
     }
   } catch {
@@ -882,8 +1632,8 @@ async function buildSidebarPayload(activeTabId = null, windowId = null) {
       // Ignore lookup failure
     }
   }
-  const [tabs, spacesState, favorites, archive, activeDownloads, collapsedFolders, sidebarScrollTop] = await Promise.all([
-    getEnrichedOpenTabs(targetWindowId),
+  const tabs = await getEnrichedOpenTabs(targetWindowId);
+  const [spacesState, favorites, archive, activeDownloads, collapsedFolders, sidebarScrollTop] = await Promise.all([
     getSpacesState(),
     getFavoritesList(),
     getArchiveList(),
@@ -908,40 +1658,72 @@ async function buildSidebarPayload(activeTabId = null, windowId = null) {
 }
 
 const recentLocalFolderToggle = new Map();
+const pendingWindowBroadcasts = new Map();
 
-// Broadcast tab list updates to all injectable tabs in the affected window(s)
-async function broadcastTabsUpdated(targetWindowId = null, options = {}) {
+async function dispatchTabsUpdatedNow(targetWindowId = null, options = {}) {
   try {
     const { enabled = false } = await chrome.storage.sync.get({ enabled: false });
     if (!enabled || !await isArcflowActive()) return;
     const scopedWinId = Number.isInteger(targetWindowId) ? targetWindowId : null;
     const excludeTabId = Number.isInteger(options?.excludeTabId) ? options.excludeTabId : null;
-    const allTabs = await chrome.tabs.query(scopedWinId !== null ? { windowId: scopedWinId } : {});
+    const activeOnly = options?.activeOnly !== false;
+    const query = scopedWinId !== null
+      ? (activeOnly ? { windowId: scopedWinId, active: true } : { windowId: scopedWinId })
+      : (activeOnly ? { active: true } : {});
+    const targetTabs = await chrome.tabs.query(query);
     const tabsByWindow = new Map();
-    for (const tab of allTabs) {
+    for (const tab of targetTabs) {
       if (!Number.isInteger(tab.windowId)) continue;
       if (!tabsByWindow.has(tab.windowId)) tabsByWindow.set(tab.windowId, []);
       tabsByWindow.get(tab.windowId).push(tab);
     }
     for (const [winId, winTabs] of tabsByWindow.entries()) {
-      const injectableTabs = winTabs.filter(
-        (t) => t.id && t.id !== excludeTabId && isInjectableUrl(t.url)
-      );
+      const injectableTabs = winTabs.filter((t) => {
+        const u = t.url || t.pendingUrl || '';
+        return (
+          t.id &&
+          t.id !== excludeTabId &&
+          !t.discarded &&
+          (isInjectableUrl(u) || isMessageableExtensionPage(u))
+        );
+      });
       if (!injectableTabs.length) continue;
       const winActiveTab = winTabs.find((t) => t.active);
       const payload = await buildSidebarPayload(winActiveTab?.id ?? null, winId);
       await Promise.all(
         injectableTabs.map((tab) =>
-          chrome.tabs.sendMessage(tab.id, {
+          sendToTabWithInjectionFallback(tab, {
             type: 'DIA_TABS_UPDATED',
             ...payload
-          }).catch(() => {})
+          })
         )
       );
     }
   } catch {
     // Ignore transient broadcast errors
   }
+}
+
+function broadcastTabsUpdated(targetWindowId = null, options = {}) {
+  if (options?.immediate) {
+    return dispatchTabsUpdatedNow(targetWindowId, options);
+  }
+  const key = Number.isInteger(targetWindowId) ? String(targetWindowId) : 'all';
+  const existing = pendingWindowBroadcasts.get(key);
+  if (existing) {
+    clearTimeout(existing.timer);
+    if (!options?.excludeTabId) existing.options.excludeTabId = null;
+  }
+  return new Promise((resolve) => {
+    const entry = existing || { options: { ...options }, resolvers: [] };
+    entry.resolvers.push(resolve);
+    entry.timer = setTimeout(async () => {
+      pendingWindowBroadcasts.delete(key);
+      await dispatchTabsUpdatedNow(targetWindowId, entry.options);
+      for (const r of entry.resolvers) r();
+    }, 55);
+    pendingWindowBroadcasts.set(key, entry);
+  });
 }
 
 chrome.tabs.onCreated.addListener(async (tab) => {
@@ -962,8 +1744,17 @@ chrome.tabs.onCreated.addListener(async (tab) => {
   broadcastTabsUpdated(tab?.windowId);
 });
 chrome.tabs.onRemoved.addListener(async (tabId, removeInfo) => {
+  lastAutoReloadByTab.delete(tabId);
   chrome.storage.session.remove(`arcRecovery:${tabId}`).catch(() => {});
   chrome.storage.session.remove(`arcSettingsToken:${tabId}`).catch(() => {});
+  // Preserve all folder & tab metadata when a window is closing or Chrome is quitting
+  if (removeInfo?.isWindowClosing) {
+    if (Number.isInteger(removeInfo.windowId)) {
+      closingWindowIds.add(removeInfo.windowId);
+      setTimeout(() => closingWindowIds.delete(removeInfo.windowId), 5000);
+    }
+    return;
+  }
   try {
     const stored = await chrome.storage.local.get({
       [TAB_SPACES_KEY]: {},
@@ -982,48 +1773,50 @@ chrome.tabs.onRemoved.addListener(async (tabId, removeInfo) => {
   }
   broadcastTabsUpdated(removeInfo?.windowId);
 });
-chrome.tabGroups?.onRemoved?.addListener(async (group) => {
-  try {
-    const stored = await chrome.storage.local.get({
-      [FOLDER_PARENT_KEY]: {},
-      [GROUP_SPACES_KEY]: {},
-      [FOLDER_ICONS_KEY]: {}
-    });
-    const parents = stored[FOLDER_PARENT_KEY] || {};
-    delete parents[String(group.id)];
-    for (const [childId, parentId] of Object.entries(parents)) {
-      if (Number(parentId) === group.id) delete parents[childId];
+chrome.tabGroups?.onRemoved?.addListener((group) => {
+  if (!group || !Number.isInteger(group.id)) return;
+  const groupId = group.id;
+  const winId = group.windowId;
+  // Delay slightly and verify the window is still open so closing a window or quitting Chrome
+  // NEVER deletes saved folder nesting, custom icons, or Space assignments.
+  setTimeout(async () => {
+    try {
+      if (Number.isInteger(winId)) {
+        if (closingWindowIds.has(winId)) return;
+        const win = await chrome.windows.get(winId).catch(() => null);
+        if (!win) return;
+      }
+      await reconcileFolderMetadata({ removedGroupId: groupId });
+      await broadcastTabsUpdated(winId);
+    } catch {
+      // Ignore transient teardown errors
     }
-    delete stored[GROUP_SPACES_KEY][String(group.id)];
-    delete stored[FOLDER_ICONS_KEY][String(group.id)];
-    await chrome.storage.local.set({
-      [FOLDER_PARENT_KEY]: parents,
-      [GROUP_SPACES_KEY]: stored[GROUP_SPACES_KEY],
-      [FOLDER_ICONS_KEY]: stored[FOLDER_ICONS_KEY]
-    });
-    await setFolderCollapsedInStorage(`group-${group.id}`, false);
-    await broadcastTabsUpdated(group?.windowId);
-  } catch {
-    // A group can disappear while its cleanup is being persisted.
-  }
+  }, 320);
 });
 chrome.tabGroups?.onUpdated?.addListener(async (group) => {
   let excludeTabId = null;
   try {
     if (group && Number.isInteger(group.id) && typeof group.collapsed === 'boolean') {
+      const suppressedAt = suppressedNativeGroupUpdates.get(group.id) || 0;
+      if (Date.now() - suppressedAt < 900) {
+        suppressedNativeGroupUpdates.delete(group.id);
+        return;
+      }
       await setFolderCollapsedInStorage(`group-${group.id}`, group.collapsed);
       const recent = recentLocalFolderToggle.get(group.id);
       if (recent && Date.now() - recent.at < 450) {
         excludeTabId = recent.tabId;
       }
     }
+    await reconcileFolderMetadata().catch(() => null);
   } catch {
     // Ignore sync errors
   }
   broadcastTabsUpdated(group?.windowId, excludeTabId ? { excludeTabId } : {});
 });
 chrome.tabs.onActivated.addListener(async (activeInfo) => {
-  void notifyWindowMode(activeInfo.tabId, activeInfo.windowId);
+  // Ensure existing or discarded tabs immediately receive injection + window state + fresh sidebar state
+  await notifyWindowMode(activeInfo.tabId, activeInfo.windowId);
   void touchTabLastActive(activeInfo.tabId);
   try {
     const { spaces, activeSpaceId } = await getSpacesState();
@@ -1035,12 +1828,16 @@ chrome.tabs.onActivated.addListener(async (activeInfo) => {
   } catch {
     // Ignore
   }
-  recordRecentTab(activeInfo).finally(() => broadcastTabsUpdated(activeInfo?.windowId));
+  recordRecentTab(activeInfo).finally(() =>
+    broadcastTabsUpdated(activeInfo?.windowId, { immediate: true })
+  );
 });
 chrome.tabs.onMoved.addListener((_tabId, moveInfo) => { broadcastTabsUpdated(moveInfo?.windowId); });
 chrome.tabs.onAttached?.addListener((_tabId, attachInfo) => { broadcastTabsUpdated(attachInfo?.newWindowId); });
 chrome.tabs.onDetached?.addListener((_tabId, detachInfo) => { broadcastTabsUpdated(detachInfo?.oldWindowId); });
 chrome.windows.onRemoved?.addListener(async (windowId) => {
+  closingWindowIds.add(windowId);
+  setTimeout(() => closingWindowIds.delete(windowId), 5000);
   try {
     const stored = await chrome.storage.session.get({ [SIDEBAR_SCROLL_KEY]: {} });
     const byWindow = stored[SIDEBAR_SCROLL_KEY] || {};
@@ -1072,14 +1869,17 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
       // Ignore
     }
   }
+  if (changeInfo.status === 'complete' && tab?.active && Number.isInteger(tab.windowId)) {
+    void notifyWindowMode(tabId, tab.windowId);
+  }
   if (
     changeInfo.title ||
-    changeInfo.status === 'loading' ||
     changeInfo.status === 'complete' ||
     changeInfo.pinned !== undefined ||
     changeInfo.favIconUrl ||
     changeInfo.audible !== undefined ||
-    changeInfo.mutedInfo !== undefined
+    changeInfo.mutedInfo !== undefined ||
+    changeInfo.groupId !== undefined
   ) {
     broadcastTabsUpdated(tab?.windowId);
   }
@@ -1087,18 +1887,43 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 chrome.downloads?.onCreated?.addListener(() => { broadcastTabsUpdated(); });
 chrome.downloads?.onChanged?.addListener(() => { broadcastTabsUpdated(); });
 
+// Push window & sidebar state as soon as a waking/reloading tab commits its main document
+chrome.webNavigation?.onCommitted?.addListener((details) => {
+  if (!details || details.frameId !== 0 || !isInjectableUrl(details.url)) return;
+  void (async () => {
+    try {
+      const { enabled = false } = await chrome.storage.sync.get({ enabled: false });
+      if (!enabled || !await isArcflowActive()) return;
+      const tab = await chrome.tabs.get(details.tabId).catch(() => null);
+      if (!tab || !tab.active || !Number.isInteger(tab.windowId)) return;
+      await notifyWindowMode(tab.id, tab.windowId);
+      await broadcastTabsUpdated(tab.windowId, { immediate: true });
+    } catch {
+      // Ignore transient navigation errors
+    }
+  })();
+});
+
 // Chrome's own network error pages cannot host the injected Arc interface.
-// Recover only common main-frame network failures in an active Arc window.
-const RECOVERABLE_NETWORK_ERRORS = new Set([
-  'net::ERR_NAME_NOT_RESOLVED', 'net::ERR_NAME_RESOLUTION_FAILED',
-  'net::ERR_INTERNET_DISCONNECTED', 'net::ERR_CONNECTION_TIMED_OUT',
-  'net::ERR_CONNECTION_REFUSED', 'net::ERR_CONNECTION_RESET',
-  'net::ERR_ADDRESS_UNREACHABLE'
+// Recover main-frame network failures in an active Arc window to Arcflow's recovery screen.
+const IGNORED_NAVIGATION_ERRORS = new Set([
+  'net::ERR_ABORTED',
+  'net::ERR_BLOCKED_BY_CLIENT',
+  'net::ERR_INVALID_AUTH_CREDENTIALS'
 ]);
 chrome.webNavigation.onErrorOccurred.addListener((details) => {
   // Ignore navigation metadata unless Arcflow is enabled by the user.
   chrome.storage.sync.get({ enabled: false }).then(({ enabled }) => {
-    if (!enabled || details.frameId !== 0 || !isInjectableUrl(details.url) || !RECOVERABLE_NETWORK_ERRORS.has(details.error)) return;
+    const errCode = String(details?.error || '');
+    if (
+      !enabled ||
+      details.frameId !== 0 ||
+      !isInjectableUrl(details.url) ||
+      !errCode.startsWith('net::ERR_') ||
+      IGNORED_NAVIGATION_ERRORS.has(errCode)
+    ) {
+      return;
+    }
     setTimeout(async () => {
       try {
         const [settings, tab, frame] = await Promise.all([
@@ -1162,6 +1987,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         if (win.type !== 'normal') throw new Error('Open a normal Chrome window to enter full screen.');
         await chrome.storage.sync.set({ enabled: true, activationMode: 'fullscreen' });
+        await chrome.storage.local.set({ enabled: true, [EXPLICIT_ACTIVE_KEY]: true });
         await chrome.storage.session.set({ arcSetupWindowId: win.id });
         await chrome.windows.update(win.id, { state: 'fullscreen' });
         const [activeTab] = await chrome.tabs.query({ active: true, windowId: win.id });
@@ -1180,9 +2006,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           arcflowGlowPendingWindowId: win.id,
           arcflowGlowPendingAt: Date.now()
         });
-        const tabs = await chrome.tabs.query({ active: true });
+        await reconcileFolderMetadata().catch(() => null);
+        const activeTabs = await chrome.tabs.query({ active: true });
         await Promise.all(
-          tabs
+          activeTabs
             .filter(tab => tab.id != null)
             .map(tab =>
               notifyWindowMode(tab.id, tab.windowId, {
@@ -1190,7 +2017,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               })
             )
         );
-        await broadcastTabsUpdated();
+        await broadcastTabsUpdated(null, { immediate: true });
         sendResponse({ ok: true });
       } catch (err) {
         await chrome.storage.session.remove([
@@ -1202,6 +2029,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           'arcflowGlowPendingAt'
         ]);
         await chrome.storage.sync.set({ enabled: false });
+        await chrome.storage.local.set({ enabled: false, [EXPLICIT_ACTIVE_KEY]: false });
         sendResponse({ ok: false, error: String(err) });
       }
     })(); 
@@ -1214,6 +2042,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const session = await chrome.storage.session.get('arcFullscreenWindowId');
         await chrome.storage.session.remove(['arcFullscreenWindowId', 'arcSetupWindowId', 'arcflowActivated', 'arcflowWelcomeWindowId']);
         await chrome.storage.sync.set({ enabled: false });
+        await chrome.storage.local.set({ enabled: false, [EXPLICIT_ACTIVE_KEY]: false });
         if (session.arcFullscreenWindowId != null) {
           const win = await chrome.windows.get(session.arcFullscreenWindowId).catch(() => null);
           if (win?.state === 'fullscreen') await chrome.windows.update(win.id, { state: 'normal' });
@@ -1297,10 +2126,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (groupId >= 0) {
           recentLocalFolderToggle.set(groupId, { tabId: sourceTabId, at: Date.now() });
           if (chrome.tabGroups && typeof chrome.tabGroups.update === 'function') {
-            await chrome.tabGroups.update(groupId, { collapsed }).catch(() => {});
+            const groupTabs = await chrome.tabs.query({ groupId }).catch(() => []);
+            const hasActive = groupTabs.some((t) => t.active);
+            // Never collapse Chrome's native tabGroup while it holds the active tab (prevents blank viewport in fullscreen)
+            if (!collapsed || !hasActive) {
+              suppressedNativeGroupUpdates.set(groupId, Date.now());
+              await chrome.tabGroups.update(groupId, { collapsed }).catch(() => {});
+            }
           }
         }
-        await broadcastTabsUpdated(sender.tab?.windowId ?? null, { excludeTabId: sourceTabId });
+        await reconcileFolderMetadata().catch(() => null);
+        await broadcastTabsUpdated(sender.tab?.windowId ?? null, { excludeTabId: sourceTabId, immediate: true });
         sendResponse({ ok: true, collapsedFolders });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1318,18 +2154,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return;
         }
         const scrollTop = await setSidebarScrollTop(windowId, message.scrollTop);
-        // Pre-sync other injectable tabs in the same window so switching tabs has zero jump
-        const winTabs = await chrome.tabs.query({ windowId });
-        await Promise.all(
-          winTabs
-            .filter((t) => t.id && t.id !== sender.tab?.id && isInjectableUrl(t.url))
-            .map((t) =>
-              chrome.tabs.sendMessage(t.id, {
-                type: 'DIA_SIDEBAR_SCROLL_UPDATED',
-                scrollTop
-              }).catch(() => {})
-            )
-        );
         sendResponse({ ok: true, scrollTop });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1347,8 +2171,36 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return;
         }
         const targetTab = await chrome.tabs.get(tabId);
+        const targetWinId = windowId || targetTab.windowId;
+        const wasDiscardedOrUnloaded = Boolean(
+          targetTab.discarded ||
+          targetTab.status === 'unloaded' ||
+          (!targetTab.url && targetTab.pendingUrl)
+        );
+        const targetUrl = targetTab.url || targetTab.pendingUrl || '';
+
+        // Uncollapse Chrome's native tab group first so activating an old tab inside a folder never renders a blank surface
+        await ensureTabGroupExpandedForActiveTab(targetTab);
+
         await chrome.tabs.update(tabId, { active: true });
-        await chrome.windows.update(windowId || targetTab.windowId, { focused: true });
+        await chrome.windows.update(targetWinId, { focused: true });
+
+        if (wasDiscardedOrUnloaded && isInjectableUrl(targetUrl)) {
+          // Give Chrome 180ms to start reloading the discarded/unloaded tab; if it stays unloaded, force reload
+          setTimeout(async () => {
+            const afterTab = await chrome.tabs.get(tabId).catch(() => null);
+            if (!afterTab || !afterTab.active) return;
+            if (afterTab.discarded || afterTab.status === 'unloaded') {
+              await reloadUnresponsiveTab(tabId, afterTab.url || afterTab.pendingUrl || targetUrl);
+              return;
+            }
+            if (afterTab.status === 'complete') {
+              await notifyWindowMode(tabId, targetWinId);
+            }
+          }, 180);
+        } else {
+          await notifyWindowMode(tabId, targetWinId);
+        }
         sendResponse({ ok: true });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1437,7 +2289,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const title = typeof message.title === 'string' ? message.title.trim() : '';
         if (!Number.isInteger(groupId) || groupId < 0 || !title || title.length > 100) throw new Error('Enter a folder name.');
         await chrome.tabGroups.update(groupId, { title });
-        await broadcastTabsUpdated();
+        await reconcileFolderMetadata().catch(() => null);
+        await broadcastTabsUpdated(sender.tab?.windowId ?? null, { immediate: true });
         sendResponse({ ok: true });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1467,7 +2320,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           const movedTab = await chrome.tabs.get(tabId);
           await chrome.tabs.move(tabId, { windowId: movedTab.windowId, index: message.index });
         }
-        await broadcastTabsUpdated(Number.isInteger(targetWindowId) ? targetWindowId : (tab.windowId ?? sender.tab?.windowId ?? null));
+        await reconcileFolderMetadata().catch(() => null);
+        await broadcastTabsUpdated(
+          Number.isInteger(targetWindowId) ? targetWindowId : (tab.windowId ?? sender.tab?.windowId ?? null),
+          { immediate: true }
+        );
         sendResponse({ ok: true });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1484,8 +2341,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (!Number.isInteger(groupId) || groupId < 0 || groupId === parentGroupId) {
           throw new Error('Invalid folder destination');
         }
-        const stored = await chrome.storage.local.get({ [FOLDER_PARENT_KEY]: {} });
+        const stored = await chrome.storage.local.get({
+          [FOLDER_PARENT_KEY]: {},
+          [GROUP_SPACES_KEY]: {}
+        });
         const parents = stored[FOLDER_PARENT_KEY] || {};
+        const groupSpaces = stored[GROUP_SPACES_KEY] || {};
         let ancestorId = parentGroupId;
         const visited = new Set([groupId]);
         while (ancestorId >= 0) {
@@ -1493,10 +2354,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           visited.add(ancestorId);
           ancestorId = Number(parents[String(ancestorId)] ?? -1);
         }
-        if (parentGroupId < 0) delete parents[String(groupId)];
-        else parents[String(groupId)] = parentGroupId;
-        await chrome.storage.local.set({ [FOLDER_PARENT_KEY]: parents });
-        await broadcastTabsUpdated();
+        if (parentGroupId < 0) {
+          delete parents[String(groupId)];
+        } else {
+          parents[String(groupId)] = parentGroupId;
+          if (groupSpaces[String(parentGroupId)]) {
+            groupSpaces[String(groupId)] = groupSpaces[String(parentGroupId)];
+          }
+        }
+        await chrome.storage.local.set({
+          [FOLDER_PARENT_KEY]: parents,
+          [GROUP_SPACES_KEY]: groupSpaces
+        });
+        await reconcileFolderMetadata().catch(() => null);
+        await broadcastTabsUpdated(sender.tab?.windowId ?? null, { immediate: true });
         sendResponse({ ok: true });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1827,7 +2698,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const groupSpaces = stored[GROUP_SPACES_KEY] || {};
         groupSpaces[String(groupId)] = message.spaceId || activeSpaceId;
         await chrome.storage.local.set({ [GROUP_SPACES_KEY]: groupSpaces });
-        await broadcastTabsUpdated();
+        await reconcileFolderMetadata().catch(() => null);
+        await broadcastTabsUpdated(sender.tab?.windowId ?? null, { immediate: true });
         sendResponse({ ok: true, groupId });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1862,7 +2734,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           groupSpaces[String(newGroupId)] = groupSpaces[String(groupId)];
           await chrome.storage.local.set({ [GROUP_SPACES_KEY]: groupSpaces });
         }
-        await broadcastTabsUpdated();
+        await reconcileFolderMetadata().catch(() => null);
+        await broadcastTabsUpdated(sender.tab?.windowId ?? null, { immediate: true });
         sendResponse({ ok: true, groupId: newGroupId });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1882,7 +2755,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (icon) icons[String(groupId)] = icon;
         else delete icons[String(groupId)];
         await chrome.storage.local.set({ [FOLDER_ICONS_KEY]: icons });
-        await broadcastTabsUpdated();
+        await reconcileFolderMetadata().catch(() => null);
+        await broadcastTabsUpdated(sender.tab?.windowId ?? null, { immediate: true });
         sendResponse({ ok: true });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1904,7 +2778,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (created?.id) {
           await chrome.tabs.group({ groupId, tabIds: [created.id] });
         }
-        await broadcastTabsUpdated();
+        await reconcileFolderMetadata().catch(() => null);
+        await broadcastTabsUpdated(sender.tab?.windowId ?? null, { immediate: true });
         sendResponse({ ok: true, tabId: created?.id ?? null });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });
@@ -1926,7 +2801,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           const ids = tabs.map((t) => t.id).filter(Boolean);
           if (ids.length) await chrome.tabs.ungroup(ids);
         }
-        await broadcastTabsUpdated();
+        await reconcileFolderMetadata({ removedGroupId: groupId }).catch(() => null);
+        await broadcastTabsUpdated(sender.tab?.windowId ?? null, { immediate: true });
         sendResponse({ ok: true });
       } catch (err) {
         sendResponse({ ok: false, error: String(err) });

@@ -11,7 +11,12 @@
 
 (() => {
   const SCRIPT_VERSION = chrome.runtime.getManifest().version;
-  if (window.__workspaceCommandVersion === SCRIPT_VERSION) return;
+  if (
+    window.__workspaceCommandVersion === SCRIPT_VERSION &&
+    document.getElementById('dia-chrome-tweaks-command-host')
+  ) {
+    return;
+  }
 
   if (typeof window.__workspaceCommandCleanup === 'function') {
     try {
@@ -163,8 +168,26 @@
   let folderPreviewHideTimer = null;
   let sidebarScrollAreaEl = null;
   let persistedSidebarScrollTop = null;
+  let hasAppliedInitialScroll = false;
+  let pendingVisibilityScrollSync = false;
+  let lastLocalScrollAt = 0;
+  let lastSidebarSyncAt = 0;
+  let isDraggingSidebarItem = false;
+  let dragSafetyTimer = null;
   let suppressScrollSync = false;
+  let programmaticScrollTarget = 0;
   let scrollSaveTimer = null;
+
+  function setProgrammaticSidebarScroll(targetTop) {
+    if (!sidebarScrollAreaEl) return;
+    const clamped = Math.max(0, Math.round(Number(targetTop) || 0));
+    programmaticScrollTarget = clamped;
+    suppressScrollSync = true;
+    sidebarScrollAreaEl.scrollTop = clamped;
+    Promise.resolve().then(() => {
+      suppressScrollSync = false;
+    });
+  }
   let sidebarOverflowPillEl = null;
   let sidebarUrlProgressEl = null;
   let urlProgressFinishTimer = null;
@@ -365,6 +388,27 @@
 
   function hasDragType(event, type) {
     return Array.from(event.dataTransfer?.types || []).includes(type);
+  }
+
+  function beginSidebarDrag() {
+    isDraggingSidebarItem = true;
+    clearTimeout(dragSafetyTimer);
+    dragSafetyTimer = setTimeout(() => {
+      isDraggingSidebarItem = false;
+    }, 8000);
+  }
+
+  function endSidebarDrag() {
+    if (!isDraggingSidebarItem) return;
+    isDraggingSidebarItem = false;
+    clearTimeout(dragSafetyTimer);
+    if (deferredSidebarRenderTimer) {
+      clearTimeout(deferredSidebarRenderTimer);
+      deferredSidebarRenderTimer = setTimeout(() => {
+        deferredSidebarRenderTimer = null;
+        renderSidebarTabs();
+      }, 40);
+    }
   }
 
   async function moveSidebarTab(tabId, folderGroupId = -1, windowId, index) {
@@ -2765,6 +2809,22 @@
     sidebarPinnedTabsEl = document.createElement('div');
     sidebarPinnedTabsEl.className = 'dia-sb-pinned-tabs';
 
+    const unnestFolderOnDrop = async (event) => {
+      const groupId = getDraggedFolderGroupId(event);
+      if (groupId === null) return false;
+      event.preventDefault();
+      event.stopPropagation();
+      endSidebarDrag();
+      await moveSidebarFolder(groupId, -1);
+      await refreshSidebarTabs();
+      return true;
+    };
+
+    sbTools.addEventListener('dragover', (event) => {
+      if (hasDragType(event, 'application/x-arcchrome-folder-group-id')) event.preventDefault();
+    });
+    sbTools.addEventListener('drop', (event) => { void unnestFolderOnDrop(event); });
+
     // Smart Folders section (above the horizontal divider line, matching macOS Arc)
     sidebarFoldersListEl = document.createElement('div');
     sidebarFoldersListEl.className = 'dia-sb-folders-list';
@@ -2773,16 +2833,16 @@
     });
     sidebarFoldersListEl.addEventListener('drop', async (event) => {
       if (event.target.closest('.dia-sb-folder')) return;
-      const groupId = getDraggedFolderGroupId(event);
-      if (groupId === null) return;
-      event.preventDefault();
-      await moveSidebarFolder(groupId, -1);
-      await refreshSidebarTabs();
+      await unnestFolderOnDrop(event);
     });
 
     // Horizontal divider with hover "Clear" button (⌘⇧K)
     const sbDivider = document.createElement('div');
     sbDivider.className = 'dia-sb-divider-wrap';
+    sbDivider.addEventListener('dragover', (event) => {
+      if (hasDragType(event, 'application/x-arcchrome-folder-group-id')) event.preventDefault();
+    });
+    sbDivider.addEventListener('drop', (event) => { void unnestFolderOnDrop(event); });
     const sbDividerLine = document.createElement('div');
     sbDividerLine.className = 'dia-sb-divider';
     const sbClearBtn = document.createElement('button');
@@ -2819,15 +2879,21 @@
     sidebarTabsListEl = document.createElement('div');
     sidebarTabsListEl.className = 'dia-sb-tabs';
     sidebarTabsListEl.addEventListener('dragover', (event) => {
-      if (getDraggedTabId(event) !== null || event.dataTransfer?.types?.includes('text/plain')) {
+      if (
+        hasDragType(event, 'application/x-arcchrome-tab-id') ||
+        hasDragType(event, 'application/x-arcchrome-folder-group-id') ||
+        event.dataTransfer?.types?.includes('text/plain')
+      ) {
         event.preventDefault();
       }
     });
     sidebarTabsListEl.addEventListener('drop', async (event) => {
       if (event.target.closest('.dia-sb-tab, .dia-sb-folder')) return;
+      if (await unnestFolderOnDrop(event)) return;
       const tabId = getDraggedTabId(event);
       if (tabId !== null) {
         event.preventDefault();
+        endSidebarDrag();
         await moveSidebarTab(tabId, -1);
         await refreshSidebarTabs();
         return;
@@ -3198,16 +3264,20 @@
     });
     sbScrollArea.addEventListener('scroll', () => {
       updateActiveTabOverflowIndicator();
-      if (suppressScrollSync) return;
       const nextTop = Math.max(0, Math.round(sbScrollArea.scrollTop));
+      if (suppressScrollSync && Math.abs(nextTop - programmaticScrollTarget) <= 2) return;
+      suppressScrollSync = false;
+      pendingVisibilityScrollSync = false;
+      lastLocalScrollAt = Date.now();
       persistedSidebarScrollTop = nextTop;
+      hasAppliedInitialScroll = true;
       clearTimeout(scrollSaveTimer);
       scrollSaveTimer = setTimeout(() => {
         chrome.runtime.sendMessage({
           type: 'DIA_SET_SIDEBAR_SCROLL',
           scrollTop: nextTop
         }).catch(() => {});
-      }, 120);
+      }, 180);
     }, { passive: true });
 
     // Mini Audio Player Tray & In-Progress Download Pill
@@ -4756,6 +4826,7 @@
 
   function applySidebarPayload(res) {
     if (!res) return;
+    lastSidebarSyncAt = Date.now();
     if (Array.isArray(res.tabs)) {
       openTabs = [...res.tabs].sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
     }
@@ -4771,11 +4842,23 @@
         if (typeof key === 'string' && key) collapsedFolders.add(key);
       }
     }
-    if (typeof res.sidebarScrollTop === 'number' && Number.isFinite(res.sidebarScrollTop)) {
+    if (
+      typeof res.sidebarScrollTop === 'number' &&
+      Number.isFinite(res.sidebarScrollTop) &&
+      Date.now() - lastLocalScrollAt > 350
+    ) {
       persistedSidebarScrollTop = Math.max(0, Math.round(res.sidebarScrollTop));
     }
     const curSpace = spaces.find((s) => s.id === activeSpaceId) || spaces[0];
     if (curSpace?.name) setWorkspaceName(curSpace.name);
+    if (isDraggingSidebarItem) {
+      clearTimeout(deferredSidebarRenderTimer);
+      deferredSidebarRenderTimer = setTimeout(() => {
+        deferredSidebarRenderTimer = null;
+        if (!isDraggingSidebarItem) renderSidebarTabs();
+      }, 250);
+      return;
+    }
     const remainingAnimMs = folderAnimationLockUntil - Date.now();
     if (remainingAnimMs > 0) {
       clearTimeout(deferredSidebarRenderTimer);
@@ -4803,7 +4886,7 @@
 
   function renderSidebarTabs() {
     if (!sidebarTabsListEl || !sidebarPinnedGridEl) return;
-    if (editingFolderGroupId !== null) return;
+    if (editingFolderGroupId !== null || isDraggingSidebarItem) return;
     const prevScrollTop = sidebarScrollAreaEl ? sidebarScrollAreaEl.scrollTop : 0;
     sidebarPinnedGridEl.innerHTML = '';
     if (sidebarPinnedTabsEl) sidebarPinnedTabsEl.innerHTML = '';
@@ -5015,11 +5098,15 @@
       row.title = `${tab.title}\n${tab.url}`;
       row.draggable = true;
       row.addEventListener('dragstart', (event) => {
+        beginSidebarDrag();
         event.dataTransfer?.setData('application/x-arcchrome-tab-id', String(tab.id));
         if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
         row.classList.add('is-dragging');
       });
-      row.addEventListener('dragend', () => row.classList.remove('is-dragging'));
+      row.addEventListener('dragend', () => {
+        row.classList.remove('is-dragging');
+        endSidebarDrag();
+      });
       row.addEventListener('dragenter', (event) => {
         if (hasDragType(event, 'application/x-arcchrome-tab-id')) {
           event.preventDefault();
@@ -5039,6 +5126,7 @@
         event.preventDefault();
         event.stopPropagation();
         row.classList.remove('is-drop-target');
+        endSidebarDrag();
         const draggedId = getDraggedTabId(event);
         if (draggedId === null || draggedId === tab.id) return;
         await moveSidebarTab(draggedId, tab.groupId ?? -1, tab.windowId, tab.index);
@@ -5298,8 +5386,12 @@
       groupHdr.setAttribute('aria-expanded', String(!isCollapsed));
       groupHdr.addEventListener('dragstart', (event) => {
         if (bucket.groupId < 0) return;
+        beginSidebarDrag();
         event.dataTransfer?.setData('application/x-arcchrome-folder-group-id', String(bucket.groupId));
         if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+      });
+      groupHdr.addEventListener('dragend', () => {
+        endSidebarDrag();
       });
 
       const folderIcon = document.createElement('span');
@@ -5399,7 +5491,7 @@
         groupHdr.addEventListener('contextmenu', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          openContextMenu(e.clientX, e.clientY, [
+          const folderMenu = [
             { label: 'Rename Folder', onClick: () => beginRename?.() },
             { label: 'Change Folder Icon…', onClick: async () => {
               const icon = window.prompt('Enter an emoji for this folder (blank for default):', bucket.icon || '');
@@ -5427,7 +5519,19 @@
               } catch {
                 showToast('Could not read clipboard', 'error');
               }
-            }},
+            }}
+          ];
+          if (bucket.parentGroupId >= 0) {
+            folderMenu.push(
+              { type: 'sep' },
+              { label: 'Move Out of Parent Folder', onClick: async () => {
+                await moveSidebarFolder(bucket.groupId, -1);
+                await refreshSidebarTabs();
+                showToast('Moved folder to top level', 'info');
+              }}
+            );
+          }
+          folderMenu.push(
             { type: 'sep' },
             { label: 'Ungroup Folder', onClick: async () => {
               await chrome.runtime.sendMessage({ type: 'DIA_DELETE_FOLDER', groupId: bucket.groupId, closeTabs: false });
@@ -5437,7 +5541,8 @@
               await chrome.runtime.sendMessage({ type: 'DIA_DELETE_FOLDER', groupId: bucket.groupId, closeTabs: true });
               showToast('Closed folder tabs', 'info');
             }}
-          ]);
+          );
+          openContextMenu(e.clientX, e.clientY, folderMenu);
         });
       }
 
@@ -5510,6 +5615,7 @@
         event.preventDefault();
         event.stopPropagation();
         folderWrap.classList.remove('is-drop-target');
+        endSidebarDrag();
         const draggedId = getDraggedTabId(event);
         const draggedFolderId = getDraggedFolderGroupId(event);
         if (draggedFolderId !== null) {
@@ -5566,28 +5672,42 @@
     const currentActiveId = currentActiveTab?.id ?? activeTabId ?? null;
     const activeChanged = currentActiveId !== null && currentActiveId !== lastFocusedActiveTabId;
     if (sidebarScrollAreaEl) {
-      if (persistedSidebarScrollTop !== null) {
+      const shouldApplySharedScroll =
+        (!hasAppliedInitialScroll || pendingVisibilityScrollSync) &&
+        persistedSidebarScrollTop !== null &&
+        Date.now() - lastLocalScrollAt > 350;
+
+      if (shouldApplySharedScroll) {
+        hasAppliedInitialScroll = true;
+        pendingVisibilityScrollSync = false;
         lastFocusedActiveTabId = currentActiveId;
         const targetScroll = persistedSidebarScrollTop;
-        suppressScrollSync = true;
-        sidebarScrollAreaEl.scrollTop = targetScroll;
+        setProgrammaticSidebarScroll(targetScroll);
         requestAnimationFrame(() => {
-          if (sidebarScrollAreaEl) sidebarScrollAreaEl.scrollTop = targetScroll;
-          suppressScrollSync = false;
+          if (sidebarScrollAreaEl && Date.now() - lastLocalScrollAt > 350) {
+            setProgrammaticSidebarScroll(targetScroll);
+          }
           updateActiveTabOverflowIndicator();
         });
       } else if (activeChanged) {
+        hasAppliedInitialScroll = true;
         lastFocusedActiveTabId = currentActiveId;
+        setProgrammaticSidebarScroll(prevScrollTop);
         requestAnimationFrame(() => {
           const activeEl = sidebarScrollAreaEl?.querySelector('.dia-sb-tab.is-active');
-          if (activeEl) activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          if (activeEl && sidebarScrollAreaEl) {
+            const cRect = sidebarScrollAreaEl.getBoundingClientRect();
+            const aRect = activeEl.getBoundingClientRect();
+            if (aRect.bottom > cRect.bottom - 6 || aRect.top < cRect.top + 6) {
+              activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+          }
           updateActiveTabOverflowIndicator();
         });
       } else {
-        suppressScrollSync = true;
-        sidebarScrollAreaEl.scrollTop = prevScrollTop;
+        hasAppliedInitialScroll = true;
+        setProgrammaticSidebarScroll(prevScrollTop);
         requestAnimationFrame(() => {
-          suppressScrollSync = false;
           updateActiveTabOverflowIndicator();
         });
       }
@@ -6104,7 +6224,9 @@
       if (sidebarHideTimer) clearTimeout(sidebarHideTimer);
       if (!isSidebarHoverOpen) {
         isSidebarHoverOpen = true;
-        refreshSidebarTabs();
+        if (openTabs.length === 0 || Date.now() - lastSidebarSyncAt > 2000) {
+          void refreshSidebarTabs();
+        }
         updateSidebarVisibility();
       }
     }
@@ -6376,6 +6498,11 @@
   function onRuntimeMessage(message, _sender, sendResponse) {
     if (!message || !message.type) return false;
 
+    if (message.type === 'DIA_PING') {
+      sendResponse({ ok: true, alive: true });
+      return false;
+    }
+
     if (message.type === 'DIA_TOGGLE_SIDEBAR') {
       isFullscreenWindow = true;
       if (settings.enabled !== false) toggleSidebarPinned();
@@ -6388,26 +6515,38 @@
       copyPageUrl(message.format || 'url');
       sendResponse({ ok: true });
     } else if (message.type === 'DIA_TABS_UPDATED' && Array.isArray(message.tabs)) {
+      buildShadowDOM();
       applySidebarPayload(message);
       if (isOpen) renderResults();
       sendResponse({ ok: true });
     } else if (message.type === 'DIA_SIDEBAR_SCROLL_UPDATED' && typeof message.scrollTop === 'number') {
-      persistedSidebarScrollTop = Math.max(0, Math.round(message.scrollTop));
-      if (sidebarScrollAreaEl && Math.abs(sidebarScrollAreaEl.scrollTop - persistedSidebarScrollTop) > 1) {
-        suppressScrollSync = true;
-        sidebarScrollAreaEl.scrollTop = persistedSidebarScrollTop;
-        requestAnimationFrame(() => {
-          suppressScrollSync = false;
-          updateActiveTabOverflowIndicator();
-        });
+      if (Date.now() - lastLocalScrollAt > 350) {
+        persistedSidebarScrollTop = Math.max(0, Math.round(message.scrollTop));
+        if (sidebarScrollAreaEl && Math.abs(sidebarScrollAreaEl.scrollTop - persistedSidebarScrollTop) > 1) {
+          setProgrammaticSidebarScroll(persistedSidebarScrollTop);
+          requestAnimationFrame(() => {
+            updateActiveTabOverflowIndicator();
+          });
+        }
       }
       sendResponse({ ok: true });
     } else if (message.type === 'DIA_WINDOW_STATE_CHANGED') {
-      isFullscreenWindow = Boolean(message.isFullscreen);
+      buildShadowDOM();
+      const nextFullscreen = Boolean(message.isFullscreen);
+      isFullscreenWindow = nextFullscreen;
       isFramelessWindow = Boolean(message.isFrameless);
+      if (nextFullscreen) {
+        settings.enabled = true;
+        pendingVisibilityScrollSync = true;
+      }
       if (hostEl) hostEl.style.display = settings.enabled === false || !isFullscreenWindow ? 'none' : '';
       if (!isFullscreenWindow) closePalette(false);
+      applyCommandBarStyles();
       updateSidebarVisibility();
+      if (nextFullscreen) {
+        void refreshSidebarTabs();
+        void refreshTopBarExtensions();
+      }
       sendResponse({ ok: true });
     } else if (message.type === 'DIA_SETTINGS_UPDATED' && message.settings) {
       settings = { ...settings, ...message.settings };
@@ -6433,9 +6572,30 @@
   }
 
   function onVisibilityChange() {
-    if (document.visibilityState === 'visible' && settings.enabled !== false && isFullscreenWindow) {
+    if (document.visibilityState === 'visible') {
       syncUrlLoadingState(false);
-      void refreshSidebarTabs();
+      if (settings.enabled !== false && isFullscreenWindow) {
+        pendingVisibilityScrollSync = true;
+        void refreshSidebarTabs();
+      } else {
+        // Re-check window state in case Arcflow was activated while this existing tab was in the background
+        chrome.runtime.sendMessage({ type: 'DIA_GET_WINDOW_STATE' }).then((winState) => {
+          if (!winState) return;
+          isFramelessWindow = Boolean(winState.isFrameless);
+          isFullscreenWindow = Boolean(winState.isFullscreen);
+          if (winState.activeTabId) activeTabId = winState.activeTabId;
+          if (isFullscreenWindow) {
+            settings.enabled = true;
+            pendingVisibilityScrollSync = true;
+            buildShadowDOM();
+            if (hostEl) hostEl.style.display = '';
+            applyCommandBarStyles();
+            updateSidebarVisibility();
+            void refreshSidebarTabs();
+            void refreshTopBarExtensions();
+          }
+        }).catch(() => {});
+      }
     }
   }
 
@@ -6466,6 +6626,7 @@
     clearTimeout(urlProgressFinishTimer);
     clearTimeout(urlProgressSafetyTimer);
     clearTimeout(deferredSidebarRenderTimer);
+    clearTimeout(dragSafetyTimer);
     document.getElementById('dia-chrome-tweaks-command-host')?.remove();
   };
 

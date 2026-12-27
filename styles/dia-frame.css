@@ -136,16 +136,14 @@ html[data-dia-material="glass"] .dia-frame-inner-cutout {
     inset 0 1px 12px rgba(139, 124, 248, 0.14) !important;
 }
 
-/* Optional content-inset mode — apply via html padding so window remains the sole native scroller */
+/* Optional content-inset mode — keep window as the sole native scroller without forcing 100vh overflow or breaking centered body layouts */
 html[data-dia-bezel-active="true"][data-dia-inset-content="true"]:not([data-dia-edge-to-edge="true"]) {
-  padding-top: var(--dia-bezel-size) !important;
-  padding-right: var(--dia-bezel-size) !important;
-  padding-bottom: var(--dia-bezel-size) !important;
   padding-left: var(--dia-bezel-size) !important;
+  padding-right: var(--dia-bezel-size) !important;
   box-sizing: border-box !important;
 }
 
-/* Shift page cleanly via html padding when in-page Vertical Sidebar is pinned */
+/* Shift page cleanly via html padding-left when in-page Vertical Sidebar is pinned */
 html[data-dia-sidebar-pinned="true"] {
   padding-left: var(--dia-sidebar-pinned-width) !important;
   box-sizing: border-box !important;
@@ -154,20 +152,8 @@ html[data-dia-sidebar-pinned="true"] {
 }
 
 html[data-dia-sidebar-pinned="true"][data-dia-bezel-active="true"][data-dia-inset-content="true"]:not([data-dia-edge-to-edge="true"]) {
-  padding-top: var(--dia-bezel-size) !important;
-  padding-right: var(--dia-bezel-size) !important;
-  padding-bottom: var(--dia-bezel-size) !important;
   padding-left: var(--dia-sidebar-pinned-width) !important;
-  box-sizing: border-box !important;
-}
-
-/* Keep window / document.documentElement as the sole native document scroller */
-html[data-dia-sidebar-pinned="true"] body,
-html[data-dia-bezel-active="true"][data-dia-inset-content="true"]:not([data-dia-edge-to-edge="true"]) body {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
+  padding-right: var(--dia-bezel-size) !important;
   box-sizing: border-box !important;
 }
 
@@ -184,14 +170,6 @@ html[data-dia-bezel-active="true"][data-dia-inset-content="true"]:not([data-dia-
 
   html[data-dia-sidebar-pinned="true"][data-dia-bezel-active="true"][data-dia-inset-content="true"]:not([data-dia-edge-to-edge="true"]) {
     padding-left: var(--dia-bezel-size) !important;
-  }
-
-  html[data-dia-sidebar-pinned="true"] body,
-  html[data-dia-sidebar-pinned="true"][data-dia-bezel-active="true"][data-dia-inset-content="true"]:not([data-dia-edge-to-edge="true"]) body {
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
   }
 }
 

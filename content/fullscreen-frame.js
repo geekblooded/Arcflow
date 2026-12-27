@@ -6,19 +6,22 @@
  */
 
 (() => {
-  if (window.__workspaceFrameVersion) {
+  const SCRIPT_VERSION = chrome.runtime?.getManifest?.()?.version || '1.1.2';
+  if (
+    window.__workspaceFrameVersion === SCRIPT_VERSION &&
+    document.getElementById('dia-chrome-tweaks-frame-root')
+  ) {
+    return;
+  }
+  if (typeof window.__workspaceFrameCleanup === 'function') {
     try {
-      if (typeof window.__workspaceFrameCleanup === 'function') {
-        window.__workspaceFrameCleanup();
-      }
+      window.__workspaceFrameCleanup();
     } catch {
       // Ignore cleanup errors
     }
-    delete window.__workspaceFrameVersion;
-    delete window.__diaFullscreenFrameLoaded;
-    document.getElementById('dia-chrome-tweaks-frame-root')?.remove();
   }
-  if (window.__diaFullscreenFrameLoaded) return;
+  document.getElementById('dia-chrome-tweaks-frame-root')?.remove();
+  window.__workspaceFrameVersion = SCRIPT_VERSION;
   window.__diaFullscreenFrameLoaded = true;
 
   const DEFAULT_SETTINGS = {
@@ -1059,20 +1062,22 @@ void main() {
 
     await syncWindowState();
 
-    window.addEventListener('resize', () => {
+    const onResize = () => {
       syncWindowState();
-    }, { passive: true });
-
-    document.addEventListener('fullscreenchange', () => {
+    };
+    const onFullscreenChange = () => {
       syncWindowState();
-    });
-
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncWindowState();
+      }
+    };
     const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    colorSchemeQuery.addEventListener('change', () => {
+    const onColorSchemeChange = () => {
       applyFrameVariables();
-    });
-
-    chrome.storage.onChanged.addListener((changes, area) => {
+    };
+    const onStorageChanged = (changes, area) => {
       if (area !== 'sync' && area !== 'local') return;
       for (const [key, change] of Object.entries(changes)) {
         if (key in currentSettings && change.newValue !== undefined) {
@@ -1080,9 +1085,8 @@ void main() {
         }
       }
       applyFrameVariables();
-    });
-
-    chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    };
+    const onRuntimeMessage = (message, _sender, sendResponse) => {
       if (message?.type === 'DIA_WINDOW_STATE_CHANGED') {
         const nextFullscreen = Boolean(message.isFullscreen);
         const transitionedToFullscreen =
@@ -1111,7 +1115,27 @@ void main() {
         sendResponse({ ok: true });
       }
       return false;
-    });
+    };
+
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    colorSchemeQuery.addEventListener('change', onColorSchemeChange);
+    chrome.storage.onChanged.addListener(onStorageChanged);
+    chrome.runtime.onMessage.addListener(onRuntimeMessage);
+
+    window.__workspaceFrameCleanup = () => {
+      if (typeof activeWaveCleanup === 'function') {
+        try { activeWaveCleanup(); } catch {}
+      }
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      colorSchemeQuery.removeEventListener('change', onColorSchemeChange);
+      chrome.storage.onChanged.removeListener(onStorageChanged);
+      chrome.runtime.onMessage.removeListener(onRuntimeMessage);
+      document.getElementById('dia-chrome-tweaks-frame-root')?.remove();
+    };
   }
 
   if (document.readyState === 'loading') {

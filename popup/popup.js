@@ -357,8 +357,18 @@ async function syncWindowStateToggles() {
   try {
     const win = await chrome.windows.getCurrent();
     currentWindowState = win;
-    const session = await chrome.storage.session.get(['arcflowActivated', 'arcflowWelcomeWindowId']);
-    arcflowActivated = session.arcflowActivated === true;
+    const [session, localState] = await Promise.all([
+      chrome.storage.session.get(['arcflowActivated', 'arcflowWelcomeWindowId']),
+      chrome.storage.local.get({ arcflowExplicitlyActivated: false })
+    ]);
+    arcflowActivated =
+      session.arcflowActivated === true ||
+      (win.state === 'fullscreen' &&
+        currentSettings.enabled !== false &&
+        localState.arcflowExplicitlyActivated === true);
+    if (arcflowActivated && session.arcflowActivated !== true) {
+      await chrome.storage.session.set({ arcflowActivated: true, arcFullscreenWindowId: win.id }).catch(() => {});
+    }
     showActivationSuccess = session.arcflowWelcomeWindowId === win.id;
     els.framelessModeToggle.checked = win.state === 'fullscreen';
     renderSettings(currentSettings);
